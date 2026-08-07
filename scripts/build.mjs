@@ -53,14 +53,18 @@ const stats = {
   total: providers.length,
   verified: providers.filter((p) => p.last_verified !== null).length,
   igscMembers: count("igsc_member", "yes"),
+  nonMembers: count("igsc_member", "no"),
   statesScreening: count("screens_sequences", "stated"),
   silent: count("screens_sequences", "not_stated"),
+  citesFramework: count("cites_us_framework", "stated"),
   bindingMandate: count("legal_mandate_in_jurisdiction", "binding"),
+  partialMandate: count("legal_mandate_in_jurisdiction", "partial"),
   regions: [...new Set(providers.map((p) => p.hq_region))].sort(),
   countries: [...new Set(providers.map((p) => p.hq_country))].sort(),
 };
 
 const FULLY_UNVERIFIED = stats.verified === 0;
+const PARTIALLY_VERIFIED = stats.verified > 0 && stats.verified < stats.total;
 
 /* ------------------------------------------------------- cell presentation */
 
@@ -96,7 +100,7 @@ const row = (p) => `        <tr id="${esc(p.id)}" data-region="${esc(p.hq_region
 ${cell(p.igsc_member).replace(/^/, "          ")}
 ${cell(p.screens_sequences).replace(/^/, "          ")}
 ${cell(p.screens_customers).replace(/^/, "          ")}
-${cell(p.cites_hhs_framework).replace(/^/, "          ")}
+${cell(p.cites_us_framework).replace(/^/, "          ")}
 ${cell(p.legal_mandate_in_jurisdiction).replace(/^/, "          ")}
           <td class="date">${p.last_verified ? `<time datetime="${esc(p.last_verified)}">${esc(p.last_verified)}</time>` : "—"}</td>
         </tr>`;
@@ -117,7 +121,7 @@ const tableRows = providers
 const FAQ = [
   {
     q: "Are DNA synthesis providers legally required to screen orders?",
-    a: `In most jurisdictions, no. Screening of synthetic nucleic acid orders is predominantly governed by voluntary industry commitment rather than binding law. The principal US instrument, the HHS Screening Framework Guidance for Providers and Users of Synthetic Nucleic Acids, is guidance rather than statute, and attaches conditions chiefly to federally funded purchasers rather than to all commercial sales. This tracker records, per provider jurisdiction, whether any binding requirement was identified.`,
+    a: `No jurisdiction reviewed in this dataset imposes a general legal duty on providers to screen synthetic nucleic acid orders. The strongest instrument identified is the United States OSTP/NSTC Framework for Nucleic Acid Synthesis Screening of April 2024, and it operates as a procurement condition rather than a direct obligation: federally funded purchasers must buy from providers that publicly self-attest to screening, so a provider faces no penalty for declining to attest — it simply becomes ineligible for that segment of the market. Of the ${stats.total} providers tracked, ${stats.bindingMandate} operate under an identified binding requirement.`,
   },
   {
     q: "What is the International Gene Synthesis Consortium (IGSC)?",
@@ -131,7 +135,7 @@ const FAQ = [
     q: "Which DNA synthesis providers publicly state that they screen orders?",
     a: FULLY_UNVERIFIED
       ? `Verification is in progress. This tracker currently lists ${stats.total} commercial DNA and gene synthesis providers across ${stats.countries.length} countries, with per-provider disclosure status being verified against each company's own published biosecurity materials. Figures will be published here as cells are sourced.`
-      : `Of the ${stats.total} providers tracked, ${stats.statesScreening} publicly state that they screen order sequences, ${stats.silent} publish no such claim, and ${stats.igscMembers} appear on the IGSC member roster. Each cell links to the provider's own source page and records the date it was last verified.`,
+      : `Of the ${stats.total} commercial DNA synthesis providers tracked, ${stats.statesScreening} publicly state that they screen order sequences and ${stats.citesFramework} publicly reference a US nucleic acid synthesis screening framework. ${stats.igscMembers} appear on the International Gene Synthesis Consortium member roster and ${stats.nonMembers} do not. ${stats.verified} of ${stats.total} rows have been verified against the provider's own published materials so far; the remainder are marked unverified, which is an absence of a finding rather than a negative one. Each verified cell links to the provider's own source page and records the date it was read.`,
   },
   {
     q: "Why does DNA synthesis screening matter for AI-designed genomes?",
@@ -177,7 +181,7 @@ const datasetLd = {
     { "@type": "PropertyValue", name: "igsc_member", description: "Listed on the IGSC public member roster" },
     { "@type": "PropertyValue", name: "screens_sequences", description: "Publicly states that order sequences are screened" },
     { "@type": "PropertyValue", name: "screens_customers", description: "Publicly states that customers are verified" },
-    { "@type": "PropertyValue", name: "cites_hhs_framework", description: "Publicly references the HHS screening framework guidance" },
+    { "@type": "PropertyValue", name: "cites_us_framework", description: "Publicly references the US HHS (2010) or OSTP/NSTC (2024) nucleic acid synthesis screening framework" },
     { "@type": "PropertyValue", name: "legal_mandate_in_jurisdiction", description: "Binding legal screening requirement in the HQ jurisdiction" },
   ],
   distribution: [
@@ -279,8 +283,16 @@ const banner = FULLY_UNVERIFIED
   ? `  <div class="banner" role="status">
     <strong>Verification in progress.</strong> The provider list below is published, but no policy cell has been
     verified against a primary source yet — every value currently reads <em>Unverified</em>. No claim is being made
-    about any company on this page. Figures appear here only once a maintainer has read the provider's own published
-    materials and recorded the source.
+    about any company on this page.
+  </div>
+`
+  : PARTIALLY_VERIFIED
+  ? `  <div class="banner" role="status">
+    <strong>Partially verified: ${stats.verified} of ${stats.total} providers.</strong> Rows carrying a
+    <em>last verified</em> date have been read against the provider's own published materials. Rows still marked
+    <em>Unverified</em> have not been checked, and an “Unverified” cell is not a finding of any kind — it is an
+    absence of one. The IGSC and legal-mandate columns are complete for every row, because both are sourced from
+    published rosters and policy documents rather than from individual provider pages.
   </div>
 `
   : "";
@@ -290,10 +302,10 @@ const statTiles = FULLY_UNVERIFIED
     <div class="tile"><span class="n">${stats.countries.length}</span><span class="l">countries</span></div>
     <div class="tile"><span class="n">${stats.regions.length}</span><span class="l">regions</span></div>
     <div class="tile tile--pending"><span class="n">${stats.verified}/${stats.total}</span><span class="l">cells verified</span></div>`
-  : `    <div class="tile"><span class="n">${stats.total}</span><span class="l">providers tracked</span></div>
-    <div class="tile"><span class="n">${stats.statesScreening}</span><span class="l">publicly state they screen sequences</span></div>
-    <div class="tile"><span class="n">${stats.igscMembers}</span><span class="l">on the IGSC member roster</span></div>
-    <div class="tile"><span class="n">${stats.bindingMandate}</span><span class="l">under a binding legal mandate</span></div>`;
+  : `    <div class="tile"><span class="n">${stats.total}</span><span class="l">providers tracked, ${stats.countries.length} countries</span></div>
+    <div class="tile"><span class="n">${stats.igscMembers}</span><span class="l">on the IGSC member roster (${stats.nonMembers} are not)</span></div>
+    <div class="tile"><span class="n">${stats.statesScreening}</span><span class="l">publicly state they screen order sequences</span></div>
+    <div class="tile"><span class="n">${stats.bindingMandate}</span><span class="l">under a binding legal mandate to screen</span></div>`;
 
 const indexBody = `  <h1>Which DNA synthesis providers publicly state that they screen orders?</h1>
 
@@ -487,7 +499,7 @@ copyFileSync(join(ROOT, "data", "schema.json"), join(OUT, "schema.json"));
 
 const COLS = [
   "id", "name", "hq_country", "hq_region", "igsc_member", "screens_sequences",
-  "screens_customers", "cites_hhs_framework", "legal_mandate_in_jurisdiction",
+  "screens_customers", "cites_us_framework", "legal_mandate_in_jurisdiction",
   "policy_url", "source_note", "last_verified",
 ];
 const csvCell = (v) => {

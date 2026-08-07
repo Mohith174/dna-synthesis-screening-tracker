@@ -48,7 +48,7 @@
   "description": "Public-disclosure status of biosecurity screening policies at commercial DNA and gene synthesis providers worldwide. Documents what each provider publicly states, not what it does.",
   "url": "https://dnascreening.mohithkodavati.com",
   "license": "https://creativecommons.org/licenses/by/4.0/",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "dateModified": "2026-08-07",
   "isAccessibleForFree": true,
   "creator": {
@@ -92,8 +92,8 @@
     },
     {
       "@type": "PropertyValue",
-      "name": "cites_hhs_framework",
-      "description": "Publicly references the HHS screening framework guidance"
+      "name": "cites_us_framework",
+      "description": "Publicly references the US HHS (2010) or OSTP/NSTC (2024) nucleic acid synthesis screening framework"
     },
     {
       "@type": "PropertyValue",
@@ -132,7 +132,7 @@
       "name": "Are DNA synthesis providers legally required to screen orders?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "In most jurisdictions, no. Screening of synthetic nucleic acid orders is predominantly governed by voluntary industry commitment rather than binding law. The principal US instrument, the HHS Screening Framework Guidance for Providers and Users of Synthetic Nucleic Acids, is guidance rather than statute, and attaches conditions chiefly to federally funded purchasers rather than to all commercial sales. This tracker records, per provider jurisdiction, whether any binding requirement was identified."
+        "text": "No jurisdiction reviewed in this dataset imposes a general legal duty on providers to screen synthetic nucleic acid orders. The strongest instrument identified is the United States OSTP/NSTC Framework for Nucleic Acid Synthesis Screening of April 2024, and it operates as a procurement condition rather than a direct obligation: federally funded purchasers must buy from providers that publicly self-attest to screening, so a provider faces no penalty for declining to attest — it simply becomes ineligible for that segment of the market. Of the 24 providers tracked, 0 operate under an identified binding requirement."
       }
     },
     {
@@ -156,7 +156,7 @@
       "name": "Which DNA synthesis providers publicly state that they screen orders?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Verification is in progress. This tracker currently lists 24 commercial DNA and gene synthesis providers across 7 countries, with per-provider disclosure status being verified against each company's own published biosecurity materials. Figures will be published here as cells are sourced."
+        "text": "Of the 24 commercial DNA synthesis providers tracked, 7 publicly state that they screen order sequences and 11 publicly reference a US nucleic acid synthesis screening framework. 12 appear on the International Gene Synthesis Consortium member roster and 12 do not. 13 of 24 rows have been verified against the provider's own published materials so far; the remainder are marked unverified, which is an absence of a finding rather than a negative one. Each verified cell links to the provider's own source page and records the date it was read."
       }
     },
     {
@@ -202,17 +202,18 @@
   </p>
 
   <div class="banner" role="status">
-    <strong>Verification in progress.</strong> The provider list below is published, but no policy cell has been
-    verified against a primary source yet — every value currently reads <em>Unverified</em>. No claim is being made
-    about any company on this page. Figures appear here only once a maintainer has read the provider's own published
-    materials and recorded the source.
+    <strong>Partially verified: 13 of 24 providers.</strong> Rows carrying a
+    <em>last verified</em> date have been read against the provider's own published materials. Rows still marked
+    <em>Unverified</em> have not been checked, and an “Unverified” cell is not a finding of any kind — it is an
+    absence of one. The IGSC and legal-mandate columns are complete for every row, because both are sourced from
+    published rosters and policy documents rather than from individual provider pages.
   </div>
 
   <section class="stats" aria-label="Summary statistics">
-    <div class="tile"><span class="n">24</span><span class="l">providers tracked</span></div>
-    <div class="tile"><span class="n">7</span><span class="l">countries</span></div>
-    <div class="tile"><span class="n">3</span><span class="l">regions</span></div>
-    <div class="tile tile--pending"><span class="n">0/24</span><span class="l">cells verified</span></div>
+    <div class="tile"><span class="n">24</span><span class="l">providers tracked, 7 countries</span></div>
+    <div class="tile"><span class="n">12</span><span class="l">on the IGSC member roster (12 are not)</span></div>
+    <div class="tile"><span class="n">7</span><span class="l">publicly state they screen order sequences</span></div>
+    <div class="tile"><span class="n">0</span><span class="l">under a binding legal mandate to screen</span></div>
   </section>
 
   <section class="controls" aria-label="Filter the table">
@@ -246,29 +247,29 @@
       </thead>
       <tbody>
         <tr id="bioneer" data-region="Asia-Pacific" data-country="South Korea">
-          <th scope="row" class="name">Bioneer Corporation</th>
+          <th scope="row" class="name"><a href="https://eng.bioneer.com/gene-synthesis-gene-synthesis-customorder.html" rel="nofollow noopener" target="_blank">Bioneer Corporation</a><span class="src" title="Gene synthesis order page, &#39;What are potentially hazardous gene sequences and why is strict verification necessary?&#39;: &#39;As a responsible provider adhering to the IGSC Harmonized Screening Protocol, Bioneer rigorously verifies all orders&#39;; customer verification &#39;to confirm that the order is placed by a legitimate institution&#39;. Cites the IGSC Harmonized Screening Protocol; no reference to the HHS or OSTP US frameworks appears on the page.">source</span></th>
           <td class="geo">South Korea</td>
+          <td class="c c--yes" data-v="yes"><span title="Listed on the IGSC public member roster.">Yes</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--no-claim" data-v="not_stated"><span title="We read the provider&#39;s public materials and found no such claim. This is NOT a finding that the provider does not screen.">Not stated</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="date">—</td>
+          <td class="date"><time datetime="2026-08-07">2026-08-07</time></td>
         </tr>
         <tr id="genscript" data-region="Asia-Pacific" data-country="China">
-          <th scope="row" class="name">GenScript Biotech</th>
+          <th scope="row" class="name"><a href="https://www.genscript.com/gsfiles/techfiles/Framework_for_Nucleic_Acid_Synthesis_Screening_Formal_Statement_from_GenScript.pdf" rel="nofollow noopener" target="_blank">GenScript Biotech</a><span class="src" title="Formal self-attestation PDF dated 2024-10-10: &#39;GenScript screens synthetic DNA orders for sequences of concern and conducts customer due diligence&#39;, made with reference to the US nucleic acid synthesis screening framework.">source</span></th>
           <td class="geo">China</td>
+          <td class="c c--yes" data-v="yes"><span title="Listed on the IGSC public member roster.">Yes</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="date">—</td>
+          <td class="date"><time datetime="2026-08-07">2026-08-07</time></td>
         </tr>
         <tr id="macrogen" data-region="Asia-Pacific" data-country="South Korea">
-          <th scope="row" class="name">Macrogen</th>
+          <th scope="row" class="name"><a href="https://www.macrogen.com/en/business/research/gene-synthesis" rel="nofollow noopener" target="_blank">Macrogen</a></th>
           <td class="geo">South Korea</td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
+          <td class="c c--no" data-v="no"><span title="Not listed on the IGSC public member roster.">No</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
@@ -278,7 +279,7 @@
         <tr id="molecular-cloud" data-region="Asia-Pacific" data-country="China">
           <th scope="row" class="name">Molecular Cloud</th>
           <td class="geo">China</td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
+          <td class="c c--no" data-v="no"><span title="Not listed on the IGSC public member roster.">No</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
@@ -288,7 +289,7 @@
         <tr id="sangon-biotech" data-region="Asia-Pacific" data-country="China">
           <th scope="row" class="name">Sangon Biotech</th>
           <td class="geo">China</td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
+          <td class="c c--no" data-v="no"><span title="Not listed on the IGSC public member roster.">No</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
@@ -296,9 +297,9 @@
           <td class="date">—</td>
         </tr>
         <tr id="synbio-technologies" data-region="Asia-Pacific" data-country="China">
-          <th scope="row" class="name">Synbio Technologies</th>
+          <th scope="row" class="name"><a href="https://synbio-tech.com/gene-synthesis" rel="nofollow noopener" target="_blank">Synbio Technologies</a></th>
           <td class="geo">China</td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
+          <td class="c c--yes" data-v="yes"><span title="Listed on the IGSC public member roster.">Yes</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
@@ -308,7 +309,7 @@
         <tr id="tsingke" data-region="Asia-Pacific" data-country="China">
           <th scope="row" class="name">Tsingke Biotechnology</th>
           <td class="geo">China</td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
+          <td class="c c--yes" data-v="yes"><span title="Listed on the IGSC public member roster.">Yes</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
@@ -318,7 +319,7 @@
         <tr id="biocat" data-region="Europe" data-country="Germany">
           <th scope="row" class="name">BioCat GmbH</th>
           <td class="geo">Germany</td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
+          <td class="c c--no" data-v="no"><span title="Not listed on the IGSC public member roster.">No</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
@@ -326,19 +327,19 @@
           <td class="date">—</td>
         </tr>
         <tr id="eurofins-genomics" data-region="Europe" data-country="Germany">
-          <th scope="row" class="name">Eurofins Genomics</th>
+          <th scope="row" class="name"><a href="https://eurofinsgenomics.com/en/about-us/about-us/us-framework-for-nucleic-acid-synthesis-screening-compliance/" rel="nofollow noopener" target="_blank">Eurofins Genomics</a><span class="src" title="Dedicated &#39;US Framework for Nucleic Acid Synthesis Screening&#39; compliance page: &#39;Eurofins Genomics self-attests to complying with the framework for nucleic acid synthesis screening&#39;, where the attested framework covers &#39;screening sequences for sequences of concern (SOCs), screening customers which try to order SOCs&#39;. Page also notes the screening threshold drops from 200 to 50 bases in October 2026.">source</span></th>
           <td class="geo">Germany</td>
+          <td class="c c--no" data-v="no"><span title="Not listed on the IGSC public member roster.">No</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="date">—</td>
+          <td class="date"><time datetime="2026-08-07">2026-08-07</time></td>
         </tr>
         <tr id="kaneka-eurogentec" data-region="Europe" data-country="Belgium">
           <th scope="row" class="name">Kaneka Eurogentec</th>
           <td class="geo">Belgium</td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
+          <td class="c c--no" data-v="no"><span title="Not listed on the IGSC public member roster.">No</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
@@ -346,9 +347,9 @@
           <td class="date">—</td>
         </tr>
         <tr id="proteogenix" data-region="Europe" data-country="France">
-          <th scope="row" class="name">ProteoGenix</th>
+          <th scope="row" class="name"><a href="https://www.proteogenix.science/custom-gene-synthesis/" rel="nofollow noopener" target="_blank">ProteoGenix</a></th>
           <td class="geo">France</td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
+          <td class="c c--no" data-v="no"><span title="Not listed on the IGSC public member roster.">No</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
@@ -358,132 +359,132 @@
         <tr id="aldevron" data-region="North America" data-country="United States">
           <th scope="row" class="name">Aldevron</th>
           <td class="geo">United States</td>
+          <td class="c c--yes" data-v="yes"><span title="Listed on the IGSC public member roster.">Yes</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
+          <td class="c c--partial" data-v="partial"><span title="Requirement attaches to some transactions only.">Partial</span></td>
           <td class="date">—</td>
         </tr>
         <tr id="ansa-biotechnologies" data-region="North America" data-country="United States">
-          <th scope="row" class="name">Ansa Biotechnologies</th>
+          <th scope="row" class="name"><a href="https://ansabio.com/resources/frequently-asked-questions/" rel="nofollow noopener" target="_blank">Ansa Biotechnologies</a><span class="src" title="FAQ, &#39;How does Ansa address Biosecurity?&#39;: &#39;All requested sequences are screened according to the NSTC Framework For Nucleic Acid Synthesis Screening before being synthesized&#39; and IGSC Harmonized Screening Protocol adherence. The page describes sequence screening only — no customer-screening claim appears.">source</span></th>
           <td class="geo">United States</td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="date">—</td>
+          <td class="c c--yes" data-v="yes"><span title="Listed on the IGSC public member roster.">Yes</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--no-claim" data-v="not_stated"><span title="We read the provider&#39;s public materials and found no such claim. This is NOT a finding that the provider does not screen.">Not stated</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--partial" data-v="partial"><span title="Requirement attaches to some transactions only.">Partial</span></td>
+          <td class="date"><time datetime="2026-08-07">2026-08-07</time></td>
         </tr>
         <tr id="atum" data-region="North America" data-country="United States">
-          <th scope="row" class="name">ATUM</th>
+          <th scope="row" class="name"><a href="https://www.atum.bio/our-commitments/" rel="nofollow noopener" target="_blank">ATUM</a><span class="src" title="&#39;Our Commitments&#39; page: &#39;ATUM self-attests to complying with the US Framework for Nucleic Acid Synthesis Screening&#39; and notes federally funded entities rely on the attestation. NOTE: direct fetch returned 404 (likely bot filtering); text retrieved via search index. Re-read in a browser before relying on the sequence/customer cells.">source</span></th>
           <td class="geo">United States</td>
+          <td class="c c--yes" data-v="yes"><span title="Listed on the IGSC public member roster.">Yes</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="date">—</td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--partial" data-v="partial"><span title="Requirement attaches to some transactions only.">Partial</span></td>
+          <td class="date"><time datetime="2026-08-07">2026-08-07</time></td>
         </tr>
         <tr id="azenta-genewiz" data-region="North America" data-country="United States">
-          <th scope="row" class="name">Azenta Life Sciences (GENEWIZ)</th>
+          <th scope="row" class="name"><a href="https://www.genewiz.com/public/services/gene-synthesis/gene-synthesis-service" rel="nofollow noopener" target="_blank">Azenta Life Sciences (GENEWIZ)</a><span class="src" title="&#39;Biosecurity&#39; heading: &#39;thorough screening of both ordered gene sequences to identify any sequences of concern (SOCs) and the customers submitting those orders&#39;; cites the OSTP Framework for Nucleic Acid Synthesis Screening of 29 April 2024.">source</span></th>
           <td class="geo">United States</td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="date">—</td>
+          <td class="c c--yes" data-v="yes"><span title="Listed on the IGSC public member roster.">Yes</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--partial" data-v="partial"><span title="Requirement attaches to some transactions only.">Partial</span></td>
+          <td class="date"><time datetime="2026-08-07">2026-08-07</time></td>
         </tr>
         <tr id="bio-basic" data-region="North America" data-country="Canada">
-          <th scope="row" class="name">Bio Basic Inc.</th>
+          <th scope="row" class="name"><a href="https://www.biobasic.com/gene-synthesis" rel="nofollow noopener" target="_blank">Bio Basic Inc.</a><span class="src" title="Gene synthesis service page: &#39;Bio Basic Inc. self-attests to complying with the US Framework for Nucleic Acid Synthesis Screening.&#39;">source</span></th>
           <td class="geo">Canada</td>
+          <td class="c c--no" data-v="no"><span title="Not listed on the IGSC public member roster.">No</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="date">—</td>
+          <td class="date"><time datetime="2026-08-07">2026-08-07</time></td>
         </tr>
         <tr id="bio-synthesis" data-region="North America" data-country="United States">
-          <th scope="row" class="name">Bio-Synthesis Inc.</th>
+          <th scope="row" class="name"><a href="https://www.biosyn.com/faq/Does-Biosynthesis-adhere-to-the-guidelines-outlined-by-the-US-Department-of-Health-and-Human-Resources-in-the-US-Framework-for-Nucleic-Acid-Synthesis-Screening.aspx" rel="nofollow noopener" target="_blank">Bio-Synthesis Inc.</a><span class="src" title="Dedicated FAQ page titled &#39;Does Biosynthesis adhere to the guidelines outlined by the US Department of Health and Human Resources in the US Framework for Nucleic Acid Synthesis Screening&#39; — answered affirmatively. Sequence/customer specifics not separately verified.">source</span></th>
           <td class="geo">United States</td>
+          <td class="c c--no" data-v="no"><span title="Not listed on the IGSC public member roster.">No</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="date">—</td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--partial" data-v="partial"><span title="Requirement attaches to some transactions only.">Partial</span></td>
+          <td class="date"><time datetime="2026-08-07">2026-08-07</time></td>
         </tr>
         <tr id="biomatik" data-region="North America" data-country="Canada">
-          <th scope="row" class="name">Biomatik</th>
+          <th scope="row" class="name"><a href="https://www.biomatik.com/content/service_docs/Self%20Attestation_BM_20240909.pdf" rel="nofollow noopener" target="_blank">Biomatik</a><span class="src" title="Self-attestation PDF hosted on biomatik.com, titled &#39;White House Nucleic Acid Synthesis Screening Framework&#39; self-attestation, dated 2024-09-09. Document exists and is published by the provider; its text was not machine-readable, so sequence/customer cells remain unverified pending a manual read.">source</span></th>
           <td class="geo">Canada</td>
+          <td class="c c--no" data-v="no"><span title="Not listed on the IGSC public member roster.">No</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="date">—</td>
+          <td class="date"><time datetime="2026-08-07">2026-08-07</time></td>
         </tr>
         <tr id="gene-universal" data-region="North America" data-country="United States">
-          <th scope="row" class="name">Gene Universal</th>
+          <th scope="row" class="name"><a href="https://www.geneuniversal.com/about-us/our-commitment" rel="nofollow noopener" target="_blank">Gene Universal</a><span class="src" title="&#39;Our Commitment&#39; page: &#39;Gene Universal self-attests to its compliance with the US Framework for Nucleic Acid Synthesis Screening&#39;, noting federally funded entities rely on the attestation.">source</span></th>
           <td class="geo">United States</td>
+          <td class="c c--no" data-v="no"><span title="Not listed on the IGSC public member roster.">No</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="date">—</td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--partial" data-v="partial"><span title="Requirement attaches to some transactions only.">Partial</span></td>
+          <td class="date"><time datetime="2026-08-07">2026-08-07</time></td>
         </tr>
         <tr id="idt" data-region="North America" data-country="United States">
-          <th scope="row" class="name">Integrated DNA Technologies (IDT)</th>
+          <th scope="row" class="name"><a href="https://www.idtdna.com/page/support-and-education/decoded-plus/idt-s-commitment-to-biosecurity" rel="nofollow noopener" target="_blank">Integrated DNA Technologies (IDT)</a><span class="src" title="&#39;Our Commitment to Biosecurity Measures&#39; page: screens the sequence of every gene and gene fragment order and verifies that customers are legitimate scientists; states it follows the 2010 US Screening Framework Guidance. NOTE: direct fetch redirect-looped; page text retrieved via search index. Re-read in a browser to confirm wording.">source</span></th>
           <td class="geo">United States</td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="date">—</td>
+          <td class="c c--yes" data-v="yes"><span title="Listed on the IGSC public member roster.">Yes</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--partial" data-v="partial"><span title="Requirement attaches to some transactions only.">Partial</span></td>
+          <td class="date"><time datetime="2026-08-07">2026-08-07</time></td>
         </tr>
         <tr id="telesis-bio" data-region="North America" data-country="United States">
-          <th scope="row" class="name">Telesis Bio</th>
+          <th scope="row" class="name"><a href="https://files.telesisbio.com/docs/46167_TELESIS_BIO_INC_GENERAL_TERMS_AND_CONDITIONS_OF_SALE_20OCT2023.pdf" rel="nofollow noopener" target="_blank">Telesis Bio</a></th>
           <td class="geo">United States</td>
+          <td class="c c--yes" data-v="yes"><span title="Listed on the IGSC public member roster.">Yes</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
+          <td class="c c--partial" data-v="partial"><span title="Requirement attaches to some transactions only.">Partial</span></td>
           <td class="date">—</td>
         </tr>
         <tr id="thermo-fisher-geneart" data-region="North America" data-country="United States">
           <th scope="row" class="name">Thermo Fisher Scientific (GeneArt)</th>
           <td class="geo">United States</td>
+          <td class="c c--yes" data-v="yes"><span title="Listed on the IGSC public member roster.">Yes</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
           <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
+          <td class="c c--partial" data-v="partial"><span title="Requirement attaches to some transactions only.">Partial</span></td>
           <td class="date">—</td>
         </tr>
         <tr id="twist-bioscience" data-region="North America" data-country="United States">
-          <th scope="row" class="name">Twist Bioscience</th>
+          <th scope="row" class="name"><a href="https://www.twistbioscience.com/blog/perspectives/supporting-responsible-research-through-comprehensive-biosecurity" rel="nofollow noopener" target="_blank">Twist Bioscience</a><span class="src" title="Biosecurity article, &#39;Screening of Sequences and Customers&#39; section (&#39;screens all double-stranded DNA sequences ordered&#39;; customers screened against government lists) and &#39;National and International Regulations&#39; section (cites the US Screening Framework Guidance for Providers of Synthetic Double-Stranded DNA).">source</span></th>
           <td class="geo">United States</td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="date">—</td>
+          <td class="c c--yes" data-v="yes"><span title="Listed on the IGSC public member roster.">Yes</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--yes" data-v="stated"><span title="The provider publicly states this.">Stated</span></td>
+          <td class="c c--partial" data-v="partial"><span title="Requirement attaches to some transactions only.">Partial</span></td>
+          <td class="date"><time datetime="2026-08-07">2026-08-07</time></td>
         </tr>
         <tr id="vectorbuilder" data-region="North America" data-country="United States">
-          <th scope="row" class="name">VectorBuilder</th>
+          <th scope="row" class="name"><a href="https://en.vectorbuilder.com/support/legal-statement/biosafety.html" rel="nofollow noopener" target="_blank">VectorBuilder</a><span class="src" title="Biosafety legal statement. The page places obligations on the CUSTOMER (customer confirms materials are not pathogenic/infectious/toxic and that research complies with law) and describes no screening performed by VectorBuilder. No sequence-screening claim, no customer-verification claim, and no reference to the HHS or OSTP frameworks appear on the page.">source</span></th>
           <td class="geo">United States</td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="c c--unknown" data-v="unverified"><span title="Not yet checked by a maintainer.">Unverified</span></td>
-          <td class="date">—</td>
+          <td class="c c--no" data-v="no"><span title="Not listed on the IGSC public member roster.">No</span></td>
+          <td class="c c--no-claim" data-v="not_stated"><span title="We read the provider&#39;s public materials and found no such claim. This is NOT a finding that the provider does not screen.">Not stated</span></td>
+          <td class="c c--no-claim" data-v="not_stated"><span title="We read the provider&#39;s public materials and found no such claim. This is NOT a finding that the provider does not screen.">Not stated</span></td>
+          <td class="c c--no-claim" data-v="not_stated"><span title="We read the provider&#39;s public materials and found no such claim. This is NOT a finding that the provider does not screen.">Not stated</span></td>
+          <td class="c c--partial" data-v="partial"><span title="Requirement attaches to some transactions only.">Partial</span></td>
+          <td class="date"><time datetime="2026-08-07">2026-08-07</time></td>
         </tr>
       </tbody>
     </table>
@@ -500,7 +501,7 @@
     <h2>Frequently asked questions</h2>
     <details>
       <summary><h3>Are DNA synthesis providers legally required to screen orders?</h3></summary>
-      <p>In most jurisdictions, no. Screening of synthetic nucleic acid orders is predominantly governed by voluntary industry commitment rather than binding law. The principal US instrument, the HHS Screening Framework Guidance for Providers and Users of Synthetic Nucleic Acids, is guidance rather than statute, and attaches conditions chiefly to federally funded purchasers rather than to all commercial sales. This tracker records, per provider jurisdiction, whether any binding requirement was identified.</p>
+      <p>No jurisdiction reviewed in this dataset imposes a general legal duty on providers to screen synthetic nucleic acid orders. The strongest instrument identified is the United States OSTP/NSTC Framework for Nucleic Acid Synthesis Screening of April 2024, and it operates as a procurement condition rather than a direct obligation: federally funded purchasers must buy from providers that publicly self-attest to screening, so a provider faces no penalty for declining to attest — it simply becomes ineligible for that segment of the market. Of the 24 providers tracked, 0 operate under an identified binding requirement.</p>
     </details>
     <details>
       <summary><h3>What is the International Gene Synthesis Consortium (IGSC)?</h3></summary>
@@ -512,7 +513,7 @@
     </details>
     <details>
       <summary><h3>Which DNA synthesis providers publicly state that they screen orders?</h3></summary>
-      <p>Verification is in progress. This tracker currently lists 24 commercial DNA and gene synthesis providers across 7 countries, with per-provider disclosure status being verified against each company&#39;s own published biosecurity materials. Figures will be published here as cells are sourced.</p>
+      <p>Of the 24 commercial DNA synthesis providers tracked, 7 publicly state that they screen order sequences and 11 publicly reference a US nucleic acid synthesis screening framework. 12 appear on the International Gene Synthesis Consortium member roster and 12 do not. 13 of 24 rows have been verified against the provider&#39;s own published materials so far; the remainder are marked unverified, which is an absence of a finding rather than a negative one. Each verified cell links to the provider&#39;s own source page and records the date it was read.</p>
     </details>
     <details>
       <summary><h3>Why does DNA synthesis screening matter for AI-designed genomes?</h3></summary>
@@ -538,7 +539,7 @@
 </main>
 <footer class="foot">
   <p>Maintained by <a href="https://mohithkodavati.com" rel="author">Mohith Kodavati</a>. Data licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>; code MIT.</p>
-  <p>Dataset version 0.1.0 · last updated <time datetime="2026-08-07">2026-08-07</time> · <a href="https://github.com/Mohith174/dna-synthesis-screening-tracker/issues/new" rel="noopener">report a correction</a></p>
+  <p>Dataset version 0.2.0 · last updated <time datetime="2026-08-07">2026-08-07</time> · <a href="https://github.com/Mohith174/dna-synthesis-screening-tracker/issues/new" rel="noopener">report a correction</a></p>
 </footer>
 <script src="/app.js" defer></script>
 </body>

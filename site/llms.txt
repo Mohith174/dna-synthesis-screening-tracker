@@ -16,8 +16,8 @@ Maintained by Mohith Kodavati (https://mohithkodavati.com). Data licensed CC BY 
 - Screening of synthetic nucleic acid orders is predominantly voluntary worldwide; the US HHS Screening Framework Guidance is guidance, not statute.
 - The International Gene Synthesis Consortium is a voluntary industry body. Non-membership is not a violation of anything.
 - Conventional screening matches orders against databases of known hazardous sequences — an approach based on recognition, which is structurally poorly suited to novel sequences produced by generative genome models.
-- Dataset version 0.1.0, last updated 2026-08-07. Update cadence: monthly.
-- Current verification status: 0 of 24 provider rows verified against a primary source.
+- Dataset version 0.2.0, last updated 2026-08-07. Update cadence: monthly.
+- Current verification status: 13 of 24 provider rows verified against a primary source.
 
 ## Data
 

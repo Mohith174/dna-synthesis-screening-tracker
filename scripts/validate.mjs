@@ -27,11 +27,26 @@ const ENUMS = {
   igsc_member: ["yes", "no", "unverified"],
   screens_sequences: ["stated", "not_stated", "unverified"],
   screens_customers: ["stated", "not_stated", "unverified"],
-  cites_hhs_framework: ["stated", "not_stated", "unverified"],
+  cites_us_framework: ["stated", "not_stated", "unverified"],
   legal_mandate_in_jurisdiction: ["none", "partial", "binding", "unverified"],
 };
 const REGIONS = ["North America", "Europe", "Asia-Pacific", "Latin America", "Middle East", "Africa"];
-const DISCLOSURE_FIELDS = ["screens_sequences", "screens_customers", "cites_hhs_framework"];
+
+/**
+ * Two kinds of cell, with different evidence requirements.
+ *
+ * DISCLOSURE fields are claims the PROVIDER makes on its own site. Asserting one
+ * requires that provider's URL, a note locating the claim, and the date someone
+ * read it.
+ *
+ * EXTERNAL fields are not about what the provider published at all — IGSC
+ * membership comes from the consortium's roster, and the legal mandate is a fact
+ * about a jurisdiction. Demanding a provider policy_url for those was a modelling
+ * error: it would force a fake citation onto a fact the provider never stated.
+ * They are instead sourced once, at dataset level, in dataset.sources.
+ */
+const DISCLOSURE_FIELDS = ["screens_sequences", "screens_customers", "cites_us_framework"];
+const EXTERNAL_FIELDS = ["igsc_member", "legal_mandate_in_jurisdiction"];
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const errors = [];
@@ -68,23 +83,17 @@ for (const p of db.providers) {
     }
   }
 
-  const asserted = [
-    ...DISCLOSURE_FIELDS.filter((f) => p[f] !== "unverified"),
-    ...(p.igsc_member !== "unverified" ? ["igsc_member"] : []),
-    ...(p.legal_mandate_in_jurisdiction !== "unverified" ? ["legal_mandate_in_jurisdiction"] : []),
-  ];
+  const disclosed = DISCLOSURE_FIELDS.filter((f) => p[f] !== "unverified");
 
-  if (asserted.length > 0) {
-    if (!p.last_verified) fail(p, `asserts ${asserted.join(", ")} but has no last_verified date`);
+  if (disclosed.length > 0) {
+    if (!p.policy_url) fail(p, `asserts ${disclosed.join(", ")} but has no policy_url`);
+    if (!p.source_note) fail(p, `asserts ${disclosed.join(", ")} but has no source_note saying where on the page it appears`);
+    if (!p.last_verified) fail(p, `asserts ${disclosed.join(", ")} but has no last_verified date`);
     else if (!ISO_DATE.test(p.last_verified)) fail(p, `last_verified "${p.last_verified}" is not YYYY-MM-DD`);
-
-    // A jurisdiction finding is sourced from law, not from the company's site,
-    // so it is the one assertion that does not require a policy_url.
-    const needsSource = asserted.some((f) => f !== "legal_mandate_in_jurisdiction");
-    if (needsSource) {
-      if (!p.policy_url) fail(p, `asserts ${asserted.join(", ")} but has no policy_url`);
-      if (!p.source_note) fail(p, `asserts ${asserted.join(", ")} but has no source_note saying where on the page it appears`);
-    }
+  } else if (p.last_verified) {
+    // last_verified means "a human read this provider's page". Setting it while
+    // every disclosure cell is unverified overstates how much checking happened.
+    fail(p, "has last_verified but no verified disclosure cell — last_verified tracks reading the provider's page");
   }
 
   if (p.policy_url && !/^https:\/\//.test(p.policy_url)) fail(p, "policy_url must be https");
@@ -96,6 +105,20 @@ for (const p of db.providers) {
 
 if (!ISO_DATE.test(db.dataset?.last_updated || "")) errors.push("dataset.last_updated must be YYYY-MM-DD");
 if (!db.dataset?.version) errors.push("dataset.version is required");
+
+// Externally-sourced columns carry no per-row citation, so the dataset-level
+// source is the only thing standing behind them. If any row asserts one of these
+// fields, the source entry must exist and be dated.
+for (const field of EXTERNAL_FIELDS) {
+  const anyAsserted = db.providers.some((p) => p[field] !== "unverified");
+  if (!anyAsserted) continue;
+  const src = db.dataset?.sources?.[field];
+  if (!src) errors.push(`rows assert ${field} but dataset.sources.${field} is missing`);
+  else {
+    if (!src.url) errors.push(`dataset.sources.${field} has no url`);
+    if (!ISO_DATE.test(src.retrieved || "")) errors.push(`dataset.sources.${field}.retrieved must be YYYY-MM-DD`);
+  }
+}
 
 /* ------------------------------------------------------------------ output */
 

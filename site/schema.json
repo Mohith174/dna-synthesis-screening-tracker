@@ -17,7 +17,21 @@
         "maintainer": { "type": "string" },
         "last_updated": { "type": "string", "format": "date" },
         "update_cadence": { "type": "string" },
-        "coverage_note": { "type": "string" }
+        "coverage_note": { "type": "string" },
+        "sources": {
+          "type": "object",
+          "description": "Citations for the columns that are NOT sourced from the provider's own site. igsc_member comes from the consortium's published roster; legal_mandate_in_jurisdiction is a fact about a jurisdiction. Requiring a provider policy_url for either would force a fake citation onto something the provider never stated, so they are sourced once here instead.",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["url", "retrieved"],
+            "properties": {
+              "name": { "type": "string" },
+              "url": { "type": "string", "format": "uri" },
+              "retrieved": { "type": "string", "format": "date" },
+              "note": { "type": "string" }
+            }
+          }
+        }
       }
     },
     "providers": {
@@ -37,7 +51,7 @@
         "igsc_member",
         "screens_sequences",
         "screens_customers",
-        "cites_hhs_framework",
+        "cites_us_framework",
         "legal_mandate_in_jurisdiction",
         "policy_url",
         "source_note",
@@ -73,10 +87,10 @@
           "enum": ["stated", "not_stated", "unverified"],
           "description": "'stated' = the provider publicly says it verifies customer identity or institutional affiliation. Same not_stated rule as above."
         },
-        "cites_hhs_framework": {
+        "cites_us_framework": {
           "type": "string",
           "enum": ["stated", "not_stated", "unverified"],
-          "description": "'stated' = the provider explicitly references the US HHS Screening Framework Guidance for Providers and Users of Synthetic Nucleic Acids."
+          "description": "'stated' = the provider explicitly references a US nucleic acid synthesis screening framework -- either the HHS Screening Framework Guidance for Providers and Users of Synthetic Nucleic Acids (2010/2023) or the OSTP/NSTC Framework for Nucleic Acid Synthesis Screening (April 2024). Both are covered by one field because providers cite them interchangeably and the 2024 framework supersedes the earlier guidance in practice; the source_note records which one a given provider actually names."
         },
         "legal_mandate_in_jurisdiction": {
           "type": "string",
