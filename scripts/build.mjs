@@ -108,24 +108,32 @@ const cell = (v) => {
 
 /* -------------------------------------------------------------- the table */
 
-const row = (p) => `        <tr id="${esc(p.id)}" data-region="${esc(p.hq_region)}" data-country="${esc(p.hq_country)}">
+const row = (p) => `        <tr id="${esc(p.id)}" data-region="${esc(p.hq_region)}" data-verified="${p.last_verified ? 1 : 0}">
           <th scope="row" class="name">${
             p.policy_url
               ? `<a href="${esc(p.policy_url)}" rel="nofollow noopener" target="_blank">${esc(p.name)}</a>`
               : esc(p.name)
-          }${p.source_note ? `<span class="src" title="${esc(p.source_note)}">source</span>` : ""}</th>
+          }${p.source_note ? `<span class="src" title="${esc(p.source_note)}">src</span>` : ""}</th>
           <td class="geo">${esc(p.hq_country)}</td>
 ${cell(p.igsc_member).replace(/^/, "          ")}
 ${cell(p.screens_sequences).replace(/^/, "          ")}
 ${cell(p.screens_customers).replace(/^/, "          ")}
 ${cell(p.cites_us_framework).replace(/^/, "          ")}
 ${cell(p.legal_mandate_in_jurisdiction).replace(/^/, "          ")}
-          <td class="date">${p.last_verified ? `<time datetime="${esc(p.last_verified)}">${esc(p.last_verified)}</time>` : "—"}</td>
+          <td class="date">${p.last_verified ? `<time datetime="${esc(p.last_verified)}">${esc(p.last_verified)}</time>` : ""}</td>
         </tr>`;
 
+// Verified rows first. With 11 of 24 still unchecked, sorting by region would
+// scatter grey rows through the table and the whole thing reads as unfinished;
+// leading with substantiated rows shows what the dataset actually establishes.
 const tableRows = providers
   .slice()
-  .sort((a, b) => a.hq_region.localeCompare(b.hq_region) || a.name.localeCompare(b.name))
+  .sort(
+    (a, b) =>
+      (b.last_verified ? 1 : 0) - (a.last_verified ? 1 : 0) ||
+      a.hq_region.localeCompare(b.hq_region) ||
+      a.name.localeCompare(b.name)
+  )
   .map(row)
   .join("\n");
 
@@ -275,20 +283,24 @@ ${ld.map((o) => `<script type="application/ld+json">\n${jsonld(o)}\n</script>`).
 <body class="${cls}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="brand" href="./"><span aria-hidden="true">🧬</span> DNA Synthesis Screening Tracker</a>
-  <nav>
-    <a href="methodology.html">Methodology</a>
-    <a href="providers.csv" download>CSV</a>
-    <a href="providers.json">JSON</a>
-    <a href="${SITE.repo}" rel="noopener">GitHub</a>
-  </nav>
+  <div class="wrap">
+    <a class="brand" href="./"><b>◈</b> DNA Synthesis Screening Tracker</a>
+    <nav>
+      <a href="methodology.html">Methodology</a>
+      <a href="providers.csv" download>CSV</a>
+      <a href="providers.json">JSON</a>
+      <a href="${SITE.repo}" rel="noopener">GitHub</a>
+    </nav>
+  </div>
 </header>
 <main id="main">
 ${body}
 </main>
 <footer class="foot">
-  <p>Maintained by <a href="${SITE.authorUrl}" rel="author">${esc(SITE.author)}</a>. Data licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>; code MIT.</p>
-  <p>Dataset version ${esc(dataset.version)} · last updated <time datetime="${esc(dataset.last_updated)}">${esc(dataset.last_updated)}</time> · <a href="${SITE.repo}/issues/new" rel="noopener">report a correction</a></p>
+  <div class="wrap">
+    <p>Maintained by <a href="${SITE.authorUrl}" rel="author">${esc(SITE.author)}</a>. Data <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>, code MIT. Free to reuse with attribution.</p>
+    <p>v${esc(dataset.version)} · updated <time datetime="${esc(dataset.last_updated)}">${esc(dataset.last_updated)}</time> · <a href="${SITE.repo}/issues/new" rel="noopener">report a correction</a></p>
+  </div>
 </footer>
 <script src="app.js" defer></script>
 </body>
@@ -297,114 +309,131 @@ ${body}
 
 /* -------------------------------------------------------------- index page */
 
-const banner = FULLY_UNVERIFIED
-  ? `  <div class="banner" role="status">
-    <strong>Verification in progress.</strong> The provider list below is published, but no policy cell has been
-    verified against a primary source yet — every value currently reads <em>Unverified</em>. No claim is being made
-    about any company on this page.
-  </div>
-`
-  : PARTIALLY_VERIFIED
-  ? `  <div class="banner" role="status">
-    <strong>Partially verified: ${stats.verified} of ${stats.total} providers.</strong> Rows carrying a
-    <em>last verified</em> date have been read against the provider's own published materials. Rows still marked
-    <em>Unverified</em> have not been checked, and an “Unverified” cell is not a finding of any kind — it is an
-    absence of one. The IGSC and legal-mandate columns are complete for every row, because both are sourced from
-    published rosters and policy documents rather than from individual provider pages.
-  </div>
-`
-  : "";
+const pct = Math.round((stats.verified / stats.total) * 100);
 
-const statTiles = FULLY_UNVERIFIED
-  ? `    <div class="tile"><span class="n">${stats.total}</span><span class="l">providers tracked</span></div>
-    <div class="tile"><span class="n">${stats.countries.length}</span><span class="l">countries</span></div>
-    <div class="tile"><span class="n">${stats.regions.length}</span><span class="l">regions</span></div>
-    <div class="tile tile--pending"><span class="n">${stats.verified}/${stats.total}</span><span class="l">cells verified</span></div>`
-  : `    <div class="tile"><span class="n">${stats.total}</span><span class="l">providers tracked, ${stats.countries.length} countries</span></div>
-    <div class="tile"><span class="n">${stats.igscMembers}</span><span class="l">on the IGSC member roster (${stats.nonMembers} are not)</span></div>
-    <div class="tile"><span class="n">${stats.statesScreening}</span><span class="l">publicly state they screen order sequences</span></div>
-    <div class="tile"><span class="n">${stats.bindingMandate}</span><span class="l">under a binding legal mandate to screen</span></div>`;
+const statTiles = `      <div class="tile tile--flag"><span class="n">${stats.bindingMandate}</span><span class="l">under a binding legal mandate to screen</span></div>
+      <div class="tile"><span class="n">${stats.igscMembers}<span style="color:var(--ink-4)">/${stats.total}</span></span><span class="l">on the IGSC member roster</span></div>
+      <div class="tile"><span class="n">${stats.statesScreening}</span><span class="l">publicly state they screen sequences</span></div>
+      <div class="tile"><span class="n">${stats.citesFramework}</span><span class="l">cite a US screening framework</span></div>`;
 
-const indexBody = `  <h1>Which DNA synthesis providers publicly state that they screen orders?</h1>
+const indexBody = `  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Finding · ${stats.countries.length} countries · updated ${esc(dataset.last_updated)}</p>
+        <p class="claim">
+          <span class="big">${stats.bindingMandate}<span class="of"> of ${stats.total}</span></span>
+          commercial DNA synthesis providers operate under a binding legal requirement to screen what they sell.
+        </p>
+      </div>
 
-  <p class="lede">
-    A designed genome is a text file until a synthesis provider prints it. That printing step is the one physical
-    chokepoint in an otherwise all-software pipeline — and screening at that chokepoint is, almost everywhere,
-    voluntary. This is a sourced record of what ${stats.total} commercial DNA and gene synthesis providers across
-    ${stats.countries.length} countries <em>publicly state</em> about screening. It is updated monthly, and it
-    documents disclosure, not behavior.
-  </p>
-
-${banner}
-  <section class="stats" aria-label="Summary statistics">
+      <div>
+        <h1>Which DNA synthesis providers publicly state that they screen orders?</h1>
+        <p class="lede">
+          A designed genome is a text file until a synthesis provider prints it. That printing step is the one
+          physical chokepoint in an otherwise all-software pipeline — and screening at that chokepoint is, almost
+          everywhere, <strong>voluntary</strong>. This is a sourced record of what ${stats.total} commercial
+          providers publicly state. It documents disclosure, not behavior.
+        </p>
+        <div class="stats">
 ${statTiles}
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section class="controls" aria-label="Filter the table">
-    <label class="sr-only" for="q">Search providers</label>
-    <input id="q" type="search" placeholder="Search provider or country…" autocomplete="off">
-    <label class="sr-only" for="region">Filter by region</label>
-    <select id="region">
-      <option value="">All regions</option>
-${stats.regions.map((r) => `      <option value="${esc(r)}">${esc(r)}</option>`).join("\n")}
-    </select>
-    <button id="reset" type="button">Reset</button>
-    <span id="shown" class="shown" aria-live="polite"></span>
+  <section class="bar" aria-label="Filter the table">
+    <div class="wrap">
+      <label class="sr-only" for="q">Search providers</label>
+      <input id="q" type="search" placeholder="Search provider or country…" autocomplete="off">
+      <label class="sr-only" for="region">Filter by region</label>
+      <select id="region">
+        <option value="">All regions</option>
+${stats.regions.map((r) => `        <option value="${esc(r)}">${esc(r)}</option>`).join("\n")}
+      </select>
+      <button id="onlyVerified" type="button" aria-pressed="false">Verified only</button>
+      <button id="reset" type="button">Reset</button>
+      <span class="count" id="shown" aria-live="polite"></span>
+      <span class="gauge" title="${stats.verified} of ${stats.total} rows read against the provider's own published materials">
+        <span class="track"><span class="fill" style="width:${pct}%"></span></span>
+        ${stats.verified}/${stats.total} verified
+      </span>
+    </div>
   </section>
 
-  <div class="tablewrap">
-    <table id="tracker">
-      <caption class="sr-only">Public screening-policy disclosure by DNA synthesis provider</caption>
-      <thead>
-        <tr>
-          <th scope="col" data-sort="text">Provider</th>
-          <th scope="col" data-sort="text">HQ country</th>
-          <th scope="col" data-sort="text">IGSC member</th>
-          <th scope="col" data-sort="text">Screens sequences</th>
-          <th scope="col" data-sort="text">Screens customers</th>
-          <th scope="col" data-sort="text">Cites HHS framework</th>
-          <th scope="col" data-sort="text">Legal mandate</th>
-          <th scope="col" data-sort="text">Last verified</th>
-        </tr>
-      </thead>
-      <tbody>
+  <div class="wrap">
+    <div class="tablewrap">
+      <table id="tracker">
+        <caption class="sr-only">Public screening-policy disclosure by DNA synthesis provider</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-sort>Provider</th>
+            <th scope="col" data-sort>HQ</th>
+            <th scope="col" data-sort>IGSC</th>
+            <th scope="col" data-sort>Screens sequences</th>
+            <th scope="col" data-sort>Screens customers</th>
+            <th scope="col" data-sort>Cites US framework</th>
+            <th scope="col" data-sort>Legal mandate</th>
+            <th scope="col" data-sort>Verified</th>
+          </tr>
+        </thead>
+        <tbody>
 ${tableRows}
-      </tbody>
-    </table>
-  </div>
+        </tbody>
+      </table>
+    </div>
 
-  <p class="note">
-    <strong>“Not stated” never means “does not screen.”</strong> It means a maintainer read the provider's public
-    materials and found no such claim. A company may screen rigorously and publish nothing about it. Recording “no”
-    would assert a fact about internal practice that no outside observer can verify. See the
-    <a href="methodology.html">methodology</a>.
-  </p>
+    <section class="below">
+      <div class="cols">
+        <div>
+          <h2>Reading this table</h2>
+          <p>
+            <strong>“Not stated” never means “does not screen.”</strong> It means a maintainer read the provider's
+            public materials and found no such claim. A company may screen rigorously and publish nothing about it.
+          </p>
+          <p>
+            A blank <code>—</code> is weaker still: nobody has checked that cell yet. It is the absence of a finding,
+            not a negative one. ${stats.verified} of ${stats.total} rows have been read against primary sources so far.
+          </p>
+          <p>
+            The IGSC and legal-mandate columns are complete for every row, because both come from published rosters
+            and policy documents rather than individual provider pages. <a href="methodology.html">Full methodology →</a>
+          </p>
+        </div>
+        <div>
+          <h2>Using this data</h2>
+          <p>
+            Free to reuse with attribution (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>).
+            Journalists and researchers do not need to ask.
+          </p>
+          <p>
+            Machine-readable copies: <a href="providers.json"><code>providers.json</code></a>,
+            <a href="providers.csv"><code>providers.csv</code></a>,
+            <a href="schema.json"><code>schema.json</code></a>.
+          </p>
+          <p>
+            Corrections — including from people who work at listed providers —
+            go to <a href="${SITE.repo}/issues" rel="noopener">GitHub issues</a>. Every change is in the public commit history.
+          </p>
+        </div>
+      </div>
 
-  <section class="faq">
-    <h2>Frequently asked questions</h2>
+      <div class="faq" style="margin-top:2.5rem">
+        <h2>Questions</h2>
 ${FAQ.map(
-  (f) => `    <details>
-      <summary><h3>${esc(f.q)}</h3></summary>
-      <p>${esc(f.a)}</p>
-    </details>`
+  (f) => `        <details>
+          <summary><h3>${esc(f.q)}</h3></summary>
+          <p>${esc(f.a)}</p>
+        </details>`
 ).join("\n")}
-  </section>
-
-  <section class="use">
-    <h2>Using this data</h2>
-    <p>
-      The dataset is free to use with attribution (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>).
-      Journalists and researchers are welcome to reuse it without asking. Stable machine-readable copies live at
-      <a href="providers.json"><code>/providers.json</code></a> and <a href="providers.csv"><code>/providers.csv</code></a>;
-      the schema, including the exact meaning of every enum value, is at <a href="schema.json"><code>/schema.json</code></a>.
-      Corrections are handled as <a href="${SITE.repo}/issues" rel="noopener">GitHub issues</a> and every change is in the public commit history.
-    </p>
-  </section>
+      </div>
+    </section>
+  </div>
 `;
 
 /* --------------------------------------------------------- methodology page */
 
-const methodBody = `  <h1>Methodology</h1>
+const methodBody = `  <div class="wrap">
+  <h1>Methodology</h1>
 
   <p class="lede">
     This tracker records what DNA synthesis providers <em>publicly disclose</em> about biosecurity screening.
@@ -461,6 +490,7 @@ const methodBody = `  <h1>Methodology</h1>
     missed — <a href="${SITE.repo}/issues/new" rel="noopener">open an issue</a> with the URL and the text.
     Corrections are applied promptly and the full history is public in the repository.
   </p>
+</div>
 `;
 
 /* -------------------------------------------------------------- emit files */
@@ -507,6 +537,7 @@ writeFileSync(
       },
     ],
     body: methodBody,
+    cls: "doc",
   })
 );
 

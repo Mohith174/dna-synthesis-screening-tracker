@@ -30,6 +30,9 @@
   const haystack = new WeakMap();
   for (const r of rows) haystack.set(r, r.textContent.toLowerCase().replace(/\s+/g, " "));
 
+  const onlyVerified = document.getElementById("onlyVerified");
+  let verifiedOnly = false;
+
   const apply = () => {
     const term = (q?.value || "").trim().toLowerCase();
     const reg = region?.value || "";
@@ -38,7 +41,8 @@
     for (const r of rows) {
       const match =
         (!term || haystack.get(r).includes(term)) &&
-        (!reg || r.dataset.region === reg);
+        (!reg || r.dataset.region === reg) &&
+        (!verifiedOnly || r.dataset.verified === "1");
       r.hidden = !match;
       if (match) visible++;
     }
@@ -91,9 +95,20 @@
 
   q?.addEventListener("input", apply);
   region?.addEventListener("change", apply);
+
+  // Lets a reader collapse the table to only what is actually substantiated,
+  // which is the view a journalist checking a claim wants.
+  onlyVerified?.addEventListener("click", () => {
+    verifiedOnly = !verifiedOnly;
+    onlyVerified.setAttribute("aria-pressed", String(verifiedOnly));
+    apply();
+  });
+
   reset?.addEventListener("click", () => {
     if (q) q.value = "";
     if (region) region.value = "";
+    verifiedOnly = false;
+    onlyVerified?.setAttribute("aria-pressed", "false");
     apply();
     q?.focus();
   });
