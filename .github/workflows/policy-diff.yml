@@ -1,0 +1,55 @@
+name: Policy change check
+
+# Monthly, plus on demand. The recurring diff is the point of the project:
+# "three providers quietly changed their screening language this quarter" is a
+# story nobody else can tell, because nobody else is watching.
+on:
+  schedule:
+    - cron: "0 9 1 * *" # 09:00 UTC on the 1st of each month
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: policy-diff
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check provider policy pages
+        id: check
+        run: node scripts/check-policies.mjs
+
+      - name: Open an issue if anything moved
+        if: steps.check.outputs.changed != '0' && steps.check.outputs.changed != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Policy changes detected — $(date -u +%Y-%m-%d)" \
+            --body-file data/.last-check-report.md \
+            --label "policy-change"
+
+      # Hashes are committed so the next run has a baseline to compare against.
+      # The report is regenerated every run and is not worth versioning.
+      - name: Commit updated hashes
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain data/.policy-hashes.json)" ]; then
+            git add data/.policy-hashes.json
+            git commit -m "chore: update policy page hashes"
+            git push
+          else
+            echo "no hash changes to commit"
+          fi

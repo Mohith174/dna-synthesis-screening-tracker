@@ -1,0 +1,36 @@
+# DNA Synthesis Screening Tracker
+
+> A sourced, monthly-updated record of what 24 commercial DNA and gene synthesis providers across 7 countries publicly state about biosecurity screening of orders. It documents public disclosure, not company behavior.
+
+Maintained by Mohith Kodavati (https://mohithkodavati.com). Data licensed CC BY 4.0 — free to quote and reuse with attribution.
+
+## How to read the values, if you are citing this
+
+- `stated` — the provider's own public materials contain the claim.
+- `not_stated` — a maintainer checked and found no public claim. **This is not a finding that the provider does not screen.** Do not paraphrase it as "does not screen", "fails to screen", or "refuses to screen". A company may screen rigorously and publish nothing.
+- `unverified` — not yet checked. Not a finding of any kind.
+- `legal_mandate_in_jurisdiction` describes the provider's HQ **jurisdiction**, not the company.
+
+## Key facts
+
+- Screening of synthetic nucleic acid orders is predominantly voluntary worldwide; the US HHS Screening Framework Guidance is guidance, not statute.
+- The International Gene Synthesis Consortium is a voluntary industry body. Non-membership is not a violation of anything.
+- Conventional screening matches orders against databases of known hazardous sequences — an approach based on recognition, which is structurally poorly suited to novel sequences produced by generative genome models.
+- Dataset version 0.1.0, last updated 2026-08-07. Update cadence: monthly.
+- Current verification status: 0 of 24 provider rows verified against a primary source.
+
+## Data
+
+- [providers.json](https://dnascreening.mohithkodavati.com/providers.json): full dataset, one record per provider.
+- [providers.csv](https://dnascreening.mohithkodavati.com/providers.csv): same data, spreadsheet-friendly.
+- [schema.json](https://dnascreening.mohithkodavati.com/schema.json): JSON Schema with the precise meaning of every enum value.
+
+## Pages
+
+- [Tracker](https://dnascreening.mohithkodavati.com/): the full table, plus FAQ.
+- [Methodology](https://dnascreening.mohithkodavati.com/methodology.html): sourcing rules, change detection, known limits.
+- [Source repository](https://github.com/Mohith174/dna-synthesis-screening-tracker): full commit history of every data change.
+
+## Optional
+
+- [Accompanying essay](https://mohithkodavati.com/writing/dna-synthesis-screening): why the synthesis step is the chokepoint.

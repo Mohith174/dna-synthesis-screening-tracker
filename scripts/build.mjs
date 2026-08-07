@@ -1,0 +1,606 @@
+#!/usr/bin/env node
+/**
+ * Static site generator for the DNA synthesis screening tracker.
+ *
+ * Why a build step at all, for one table?
+ *
+ * Because the crawlers that matter here do not run JavaScript. Googlebot renders
+ * JS inconsistently and on a delay; the AI answer-engine crawlers (GPTBot,
+ * ClaudeBot, PerplexityBot, Google-Extended, CCBot) largely do not execute it at
+ * all. A table hydrated client-side from providers.json is, to every one of them,
+ * an empty page -- which would defeat the entire purpose of publishing a dataset
+ * you want quoted.
+ *
+ * So every row is written into the HTML here, at build time. site/app.js only
+ * adds search/sort/filter on top of markup that already exists.
+ *
+ * Zero dependencies, Node built-ins only, so CI needs no install step.
+ */
+
+import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = join(ROOT, "site");
+
+const SITE = {
+  origin: "https://dnascreening.mohithkodavati.com",
+  author: "Mohith Kodavati",
+  authorUrl: "https://mohithkodavati.com",
+  repo: "https://github.com/Mohith174/dna-synthesis-screening-tracker",
+  essayUrl: "https://mohithkodavati.com/writing/dna-synthesis-screening",
+};
+
+const db = JSON.parse(readFileSync(join(ROOT, "data", "providers.json"), "utf8"));
+const { dataset, providers } = db;
+
+/* ------------------------------------------------------------------ helpers */
+
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
+  );
+
+// JSON-LD is injected into HTML, so "</script>" inside a string would close the
+// block early. Escaping the forward slash is the standard defence.
+const jsonld = (obj) =>
+  JSON.stringify(obj, null, 2).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
+
+const count = (field, value) => providers.filter((p) => p[field] === value).length;
+
+const stats = {
+  total: providers.length,
+  verified: providers.filter((p) => p.last_verified !== null).length,
+  igscMembers: count("igsc_member", "yes"),
+  statesScreening: count("screens_sequences", "stated"),
+  silent: count("screens_sequences", "not_stated"),
+  bindingMandate: count("legal_mandate_in_jurisdiction", "binding"),
+  regions: [...new Set(providers.map((p) => p.hq_region))].sort(),
+  countries: [...new Set(providers.map((p) => p.hq_country))].sort(),
+};
+
+const FULLY_UNVERIFIED = stats.verified === 0;
+
+/* ------------------------------------------------------- cell presentation */
+
+const CELL = {
+  stated: { label: "Stated", cls: "yes", title: "The provider publicly states this." },
+  not_stated: {
+    label: "Not stated",
+    cls: "no-claim",
+    title: "We read the provider's public materials and found no such claim. This is NOT a finding that the provider does not screen.",
+  },
+  unverified: { label: "Unverified", cls: "unknown", title: "Not yet checked by a maintainer." },
+  yes: { label: "Yes", cls: "yes", title: "Listed on the IGSC public member roster." },
+  no: { label: "No", cls: "no", title: "Not listed on the IGSC public member roster." },
+  none: { label: "None", cls: "no", title: "No legal screening requirement identified in this jurisdiction." },
+  partial: { label: "Partial", cls: "partial", title: "Requirement attaches to some transactions only." },
+  binding: { label: "Binding", cls: "yes", title: "A legal requirement to screen applies." },
+};
+
+const cell = (v) => {
+  const c = CELL[v] ?? CELL.unverified;
+  return `<td class="c c--${c.cls}" data-v="${esc(v)}"><span title="${esc(c.title)}">${esc(c.label)}</span></td>`;
+};
+
+/* -------------------------------------------------------------- the table */
+
+const row = (p) => `        <tr id="${esc(p.id)}" data-region="${esc(p.hq_region)}" data-country="${esc(p.hq_country)}">
+          <th scope="row" class="name">${
+            p.policy_url
+              ? `<a href="${esc(p.policy_url)}" rel="nofollow noopener" target="_blank">${esc(p.name)}</a>`
+              : esc(p.name)
+          }${p.source_note ? `<span class="src" title="${esc(p.source_note)}">source</span>` : ""}</th>
+          <td class="geo">${esc(p.hq_country)}</td>
+${cell(p.igsc_member).replace(/^/, "          ")}
+${cell(p.screens_sequences).replace(/^/, "          ")}
+${cell(p.screens_customers).replace(/^/, "          ")}
+${cell(p.cites_hhs_framework).replace(/^/, "          ")}
+${cell(p.legal_mandate_in_jurisdiction).replace(/^/, "          ")}
+          <td class="date">${p.last_verified ? `<time datetime="${esc(p.last_verified)}">${esc(p.last_verified)}</time>` : "—"}</td>
+        </tr>`;
+
+const tableRows = providers
+  .slice()
+  .sort((a, b) => a.hq_region.localeCompare(b.hq_region) || a.name.localeCompare(b.name))
+  .map(row)
+  .join("\n");
+
+/* ---------------------------------------------------------- AEO: the FAQ */
+
+/**
+ * These are written answer-first: the first sentence stands alone as a quotable
+ * claim, because that is the unit an answer engine actually lifts. Each one is
+ * also the literal phrasing of a query someone would type.
+ */
+const FAQ = [
+  {
+    q: "Are DNA synthesis providers legally required to screen orders?",
+    a: `In most jurisdictions, no. Screening of synthetic nucleic acid orders is predominantly governed by voluntary industry commitment rather than binding law. The principal US instrument, the HHS Screening Framework Guidance for Providers and Users of Synthetic Nucleic Acids, is guidance rather than statute, and attaches conditions chiefly to federally funded purchasers rather than to all commercial sales. This tracker records, per provider jurisdiction, whether any binding requirement was identified.`,
+  },
+  {
+    q: "What is the International Gene Synthesis Consortium (IGSC)?",
+    a: `The IGSC is a voluntary industry association of commercial gene synthesis companies whose members commit to screening both order sequences and customers against a shared protocol. Membership is elective: a provider that never joins is not in violation of anything, and a member that relaxes its policy triggers no filing, notice, or penalty. That is why membership is a useful signal but not a guarantee, and why non-membership is not evidence of wrongdoing.`,
+  },
+  {
+    q: "Why does this tracker say “not stated” instead of “does not screen”?",
+    a: `Because the dataset documents public disclosure, not company behavior. A provider can screen rigorously and never publish a page describing it. Recording “no” would assert a fact about internal practice that no external observer can verify from public sources. Every cell therefore reads “stated”, “not stated”, or “unverified”, and “not stated” means only that no public claim was found.`,
+  },
+  {
+    q: "Which DNA synthesis providers publicly state that they screen orders?",
+    a: FULLY_UNVERIFIED
+      ? `Verification is in progress. This tracker currently lists ${stats.total} commercial DNA and gene synthesis providers across ${stats.countries.length} countries, with per-provider disclosure status being verified against each company's own published biosecurity materials. Figures will be published here as cells are sourced.`
+      : `Of the ${stats.total} providers tracked, ${stats.statesScreening} publicly state that they screen order sequences, ${stats.silent} publish no such claim, and ${stats.igscMembers} appear on the IGSC member roster. Each cell links to the provider's own source page and records the date it was last verified.`,
+  },
+  {
+    q: "Why does DNA synthesis screening matter for AI-designed genomes?",
+    a: `Because a designed genome is only a text file until a synthesis provider prints it. Turning a generated sequence into a physical organism requires a commercial supplier to accept the order, manufacture the strand, and ship it — making synthesis the one physical chokepoint in an otherwise all-software pipeline. Conventional screening also works by matching orders against databases of known hazardous sequences, an approach built on recognition that is structurally poorly suited to sequences a generative model produced precisely because they have never existed.`,
+  },
+  {
+    q: "How often is this tracker updated?",
+    a: `Monthly. An automated job re-fetches every provider's policy URL, hashes the extracted page text, and compares it against the stored hash from the previous run; any change opens a GitHub issue for human review. The dataset was last updated on ${dataset.last_updated}, and every row carries its own independent last-verified date.`,
+  },
+];
+
+/* ------------------------------------------------------------- structured data */
+
+const datasetLd = {
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "@id": `${SITE.origin}/#dataset`,
+  name: dataset.name,
+  alternateName: "DNA Synthesis Screening Tracker",
+  description: dataset.description,
+  url: SITE.origin,
+  license: "https://creativecommons.org/licenses/by/4.0/",
+  version: dataset.version,
+  dateModified: dataset.last_updated,
+  isAccessibleForFree: true,
+  creator: { "@type": "Person", name: SITE.author, url: SITE.authorUrl },
+  publisher: { "@type": "Person", name: SITE.author, url: SITE.authorUrl },
+  keywords: [
+    "DNA synthesis screening",
+    "gene synthesis biosecurity",
+    "synthetic nucleic acid screening",
+    "International Gene Synthesis Consortium",
+    "IGSC",
+    "HHS screening framework",
+    "biosecurity policy",
+    "synthetic biology governance",
+    "DNA synthesis providers",
+  ],
+  spatialCoverage: stats.countries.join(", "),
+  measurementTechnique:
+    "Manual review of each provider's publicly published biosecurity and gene synthesis policy pages, recorded with source URL and location of the claim.",
+  variableMeasured: [
+    { "@type": "PropertyValue", name: "igsc_member", description: "Listed on the IGSC public member roster" },
+    { "@type": "PropertyValue", name: "screens_sequences", description: "Publicly states that order sequences are screened" },
+    { "@type": "PropertyValue", name: "screens_customers", description: "Publicly states that customers are verified" },
+    { "@type": "PropertyValue", name: "cites_hhs_framework", description: "Publicly references the HHS screening framework guidance" },
+    { "@type": "PropertyValue", name: "legal_mandate_in_jurisdiction", description: "Binding legal screening requirement in the HQ jurisdiction" },
+  ],
+  distribution: [
+    {
+      "@type": "DataDownload",
+      encodingFormat: "application/json",
+      contentUrl: `${SITE.origin}/providers.json`,
+      name: "providers.json",
+    },
+    {
+      "@type": "DataDownload",
+      encodingFormat: "text/csv",
+      contentUrl: `${SITE.origin}/providers.csv`,
+      name: "providers.csv",
+    },
+  ],
+  citation: [
+    "US Department of Health and Human Services, Screening Framework Guidance for Providers and Users of Synthetic Nucleic Acids",
+    "International Gene Synthesis Consortium, Harmonized Screening Protocol",
+  ],
+};
+
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": `${SITE.origin}/#faq`,
+  mainEntity: FAQ.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
+const siteLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE.origin}/#website`,
+  url: SITE.origin,
+  name: "DNA Synthesis Screening Tracker",
+  inLanguage: "en",
+  author: { "@type": "Person", name: SITE.author, url: SITE.authorUrl },
+  about: { "@type": "Thing", name: "Biosecurity screening of commercial DNA synthesis orders" },
+};
+
+/* ------------------------------------------------------------------- shell */
+
+const TITLE = "DNA Synthesis Screening Tracker — which providers publicly screen orders";
+const DESC = `Public-disclosure status of biosecurity screening at ${stats.total} commercial DNA and gene synthesis providers across ${stats.countries.length} countries. Sourced, dated, and updated monthly. Documents what providers publicly state, not what they do.`;
+
+const page = ({ path, title, description, ld, body, cls = "" }) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${SITE.origin}${path}">
+<meta name="author" content="${esc(SITE.author)}">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DNA Synthesis Screening Tracker">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${SITE.origin}${path}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🧬</text></svg>">
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" type="application/json" href="/providers.json" title="Provider dataset (JSON)">
+${ld.map((o) => `<script type="application/ld+json">\n${jsonld(o)}\n</script>`).join("\n")}
+</head>
+<body class="${cls}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span aria-hidden="true">🧬</span> DNA Synthesis Screening Tracker</a>
+  <nav>
+    <a href="/methodology.html">Methodology</a>
+    <a href="/providers.csv" download>CSV</a>
+    <a href="/providers.json">JSON</a>
+    <a href="${SITE.repo}" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+${body}
+</main>
+<footer class="foot">
+  <p>Maintained by <a href="${SITE.authorUrl}" rel="author">${esc(SITE.author)}</a>. Data licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>; code MIT.</p>
+  <p>Dataset version ${esc(dataset.version)} · last updated <time datetime="${esc(dataset.last_updated)}">${esc(dataset.last_updated)}</time> · <a href="${SITE.repo}/issues/new" rel="noopener">report a correction</a></p>
+</footer>
+<script src="/app.js" defer></script>
+</body>
+</html>
+`;
+
+/* -------------------------------------------------------------- index page */
+
+const banner = FULLY_UNVERIFIED
+  ? `  <div class="banner" role="status">
+    <strong>Verification in progress.</strong> The provider list below is published, but no policy cell has been
+    verified against a primary source yet — every value currently reads <em>Unverified</em>. No claim is being made
+    about any company on this page. Figures appear here only once a maintainer has read the provider's own published
+    materials and recorded the source.
+  </div>
+`
+  : "";
+
+const statTiles = FULLY_UNVERIFIED
+  ? `    <div class="tile"><span class="n">${stats.total}</span><span class="l">providers tracked</span></div>
+    <div class="tile"><span class="n">${stats.countries.length}</span><span class="l">countries</span></div>
+    <div class="tile"><span class="n">${stats.regions.length}</span><span class="l">regions</span></div>
+    <div class="tile tile--pending"><span class="n">${stats.verified}/${stats.total}</span><span class="l">cells verified</span></div>`
+  : `    <div class="tile"><span class="n">${stats.total}</span><span class="l">providers tracked</span></div>
+    <div class="tile"><span class="n">${stats.statesScreening}</span><span class="l">publicly state they screen sequences</span></div>
+    <div class="tile"><span class="n">${stats.igscMembers}</span><span class="l">on the IGSC member roster</span></div>
+    <div class="tile"><span class="n">${stats.bindingMandate}</span><span class="l">under a binding legal mandate</span></div>`;
+
+const indexBody = `  <h1>Which DNA synthesis providers publicly state that they screen orders?</h1>
+
+  <p class="lede">
+    A designed genome is a text file until a synthesis provider prints it. That printing step is the one physical
+    chokepoint in an otherwise all-software pipeline — and screening at that chokepoint is, almost everywhere,
+    voluntary. This is a sourced record of what ${stats.total} commercial DNA and gene synthesis providers across
+    ${stats.countries.length} countries <em>publicly state</em> about screening. It is updated monthly, and it
+    documents disclosure, not behavior.
+  </p>
+
+${banner}
+  <section class="stats" aria-label="Summary statistics">
+${statTiles}
+  </section>
+
+  <section class="controls" aria-label="Filter the table">
+    <label class="sr-only" for="q">Search providers</label>
+    <input id="q" type="search" placeholder="Search provider or country…" autocomplete="off">
+    <label class="sr-only" for="region">Filter by region</label>
+    <select id="region">
+      <option value="">All regions</option>
+${stats.regions.map((r) => `      <option value="${esc(r)}">${esc(r)}</option>`).join("\n")}
+    </select>
+    <button id="reset" type="button">Reset</button>
+    <span id="shown" class="shown" aria-live="polite"></span>
+  </section>
+
+  <div class="tablewrap">
+    <table id="tracker">
+      <caption class="sr-only">Public screening-policy disclosure by DNA synthesis provider</caption>
+      <thead>
+        <tr>
+          <th scope="col" data-sort="text">Provider</th>
+          <th scope="col" data-sort="text">HQ country</th>
+          <th scope="col" data-sort="text">IGSC member</th>
+          <th scope="col" data-sort="text">Screens sequences</th>
+          <th scope="col" data-sort="text">Screens customers</th>
+          <th scope="col" data-sort="text">Cites HHS framework</th>
+          <th scope="col" data-sort="text">Legal mandate</th>
+          <th scope="col" data-sort="text">Last verified</th>
+        </tr>
+      </thead>
+      <tbody>
+${tableRows}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">
+    <strong>“Not stated” never means “does not screen.”</strong> It means a maintainer read the provider's public
+    materials and found no such claim. A company may screen rigorously and publish nothing about it. Recording “no”
+    would assert a fact about internal practice that no outside observer can verify. See the
+    <a href="/methodology.html">methodology</a>.
+  </p>
+
+  <section class="faq">
+    <h2>Frequently asked questions</h2>
+${FAQ.map(
+  (f) => `    <details>
+      <summary><h3>${esc(f.q)}</h3></summary>
+      <p>${esc(f.a)}</p>
+    </details>`
+).join("\n")}
+  </section>
+
+  <section class="use">
+    <h2>Using this data</h2>
+    <p>
+      The dataset is free to use with attribution (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>).
+      Journalists and researchers are welcome to reuse it without asking. Stable machine-readable copies live at
+      <a href="/providers.json"><code>/providers.json</code></a> and <a href="/providers.csv"><code>/providers.csv</code></a>;
+      the schema, including the exact meaning of every enum value, is at <a href="/schema.json"><code>/schema.json</code></a>.
+      Corrections are handled as <a href="${SITE.repo}/issues" rel="noopener">GitHub issues</a> and every change is in the public commit history.
+    </p>
+  </section>
+`;
+
+/* --------------------------------------------------------- methodology page */
+
+const methodBody = `  <h1>Methodology</h1>
+
+  <p class="lede">
+    This tracker records what DNA synthesis providers <em>publicly disclose</em> about biosecurity screening.
+    It does not, and cannot, measure what any company actually does internally. Everything below exists to keep
+    that distinction from collapsing.
+  </p>
+
+  <h2>The rule that governs every cell</h2>
+  <p>
+    If a provider does not publicly say it, the value is <strong>not stated</strong> — never <strong>no</strong>.
+    A company can screen rigorously and never publish a page about it. Writing “no” would be a factual claim about
+    internal practice that no external observer can support from public sources. The only field where a negative is
+    recorded is IGSC membership, because the consortium publishes an authoritative member roster, which makes absence
+    from that list a checkable fact rather than an inference.
+  </p>
+
+  <h2>What each value means</h2>
+  <dl>
+    <dt>Stated</dt><dd>The provider's own public materials contain the claim. A source URL and the location of the claim on the page are recorded.</dd>
+    <dt>Not stated</dt><dd>A maintainer reviewed the provider's public materials and found no such claim. This is a statement about the published record, not about the company.</dd>
+    <dt>Unverified</dt><dd>Nobody has checked this cell yet. It is not a finding of any kind.</dd>
+    <dt>Legal mandate: none / partial / binding</dt><dd>Describes the provider's headquarters <em>jurisdiction</em>, not the provider. “Partial” means a requirement attaches to some transactions only — for example federally funded purchasers or export-controlled agents — rather than to all commercial sales.</dd>
+  </dl>
+
+  <h2>Sources</h2>
+  <ol>
+    <li>The International Gene Synthesis Consortium public member list.</li>
+    <li>Each provider's own biosecurity or gene synthesis policy page, cited per cell.</li>
+    <li>US Department of Health and Human Services, <cite>Screening Framework Guidance for Providers and Users of Synthetic Nucleic Acids</cite>.</li>
+    <li>Peer-reviewed commentary on screening gaps, cited in the accompanying <a href="${SITE.essayUrl}" rel="noopener">essay</a>.</li>
+  </ol>
+  <p>Secondary reporting is never used as the source for a cell. If it is not on the provider's own site or an official roster, it does not go in the table.</p>
+
+  <h2>How updates work</h2>
+  <p>
+    A scheduled job runs monthly. For every provider with a recorded policy URL it fetches the page, strips markup and
+    scripts, normalises whitespace, and hashes the remaining text. That hash is compared against the previous run's.
+    Any difference opens a GitHub issue naming the changed URLs, which a human then reviews before any cell moves.
+    Automation detects change; it never edits the dataset. Each row carries its own <code>last_verified</code> date,
+    so a stale cell is visible rather than implied to be current.
+  </p>
+
+  <h2>Scope and known limits</h2>
+  <ul>
+    <li>Coverage is a seed set of major commercial synthesis and oligo suppliers, weighted toward non-US providers. It is not exhaustive, and additions are welcome.</li>
+    <li>Only English-language public materials are reviewed at present. A provider publishing a screening policy solely in another language would be recorded as “not stated”, which is a real limitation of the method.</li>
+    <li>Benchtop synthesis devices, which move synthesis inside the customer's own lab and bypass the provider chokepoint entirely, are out of scope for this version.</li>
+    <li>The tracker records disclosure only. It involves no testing of any screening system, and no sequences of any kind are submitted to any provider.</li>
+  </ul>
+
+  <h2>Corrections</h2>
+  <p>
+    If a cell is wrong — including if you work at a listed provider and your public policy says something this table
+    missed — <a href="${SITE.repo}/issues/new" rel="noopener">open an issue</a> with the URL and the text.
+    Corrections are applied promptly and the full history is public in the repository.
+  </p>
+`;
+
+/* -------------------------------------------------------------- emit files */
+
+mkdirSync(OUT, { recursive: true });
+
+writeFileSync(
+  join(OUT, "index.html"),
+  page({
+    path: "/",
+    title: TITLE,
+    description: DESC,
+    ld: [siteLd, datasetLd, faqLd],
+    body: indexBody,
+    cls: "home",
+  })
+);
+
+writeFileSync(
+  join(OUT, "methodology.html"),
+  page({
+    path: "/methodology.html",
+    title: "Methodology — DNA Synthesis Screening Tracker",
+    description:
+      "How the DNA synthesis screening tracker is compiled: the disclosure-not-behavior rule, what each value means, sources, the monthly change-detection job, and known limits.",
+    ld: [
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        headline: "Methodology — DNA Synthesis Screening Tracker",
+        description: "How the dataset is compiled, verified, and updated.",
+        author: { "@type": "Person", name: SITE.author, url: SITE.authorUrl },
+        dateModified: dataset.last_updated,
+        mainEntityOfPage: `${SITE.origin}/methodology.html`,
+        about: { "@id": `${SITE.origin}/#dataset` },
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Tracker", item: SITE.origin },
+          { "@type": "ListItem", position: 2, name: "Methodology", item: `${SITE.origin}/methodology.html` },
+        ],
+      },
+    ],
+    body: methodBody,
+  })
+);
+
+// Public machine-readable copies. Stable URLs matter: these are what a dataset
+// citation points at, and what an answer engine re-fetches.
+copyFileSync(join(ROOT, "data", "providers.json"), join(OUT, "providers.json"));
+copyFileSync(join(ROOT, "data", "schema.json"), join(OUT, "schema.json"));
+
+const COLS = [
+  "id", "name", "hq_country", "hq_region", "igsc_member", "screens_sequences",
+  "screens_customers", "cites_hhs_framework", "legal_mandate_in_jurisdiction",
+  "policy_url", "source_note", "last_verified",
+];
+const csvCell = (v) => {
+  const s = v === null || v === undefined ? "" : String(v);
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+writeFileSync(
+  join(OUT, "providers.csv"),
+  [COLS.join(","), ...providers.map((p) => COLS.map((c) => csvCell(p[c])).join(","))].join("\n") + "\n"
+);
+
+// robots.txt — deliberately opens the door to AI crawlers. Blocking them is the
+// common default and would be self-defeating here: citation in an answer engine
+// is a primary distribution channel for a dataset like this, not a leak.
+writeFileSync(
+  join(OUT, "robots.txt"),
+  `# Everything here is published to be quoted. Crawlers welcome.
+User-agent: *
+Allow: /
+
+# AI answer engines and training crawlers, explicitly permitted.
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-Web
+Allow: /
+User-agent: anthropic-ai
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+User-agent: CCBot
+Allow: /
+User-agent: Bytespider
+Allow: /
+User-agent: Amazonbot
+Allow: /
+User-agent: cohere-ai
+Allow: /
+
+Sitemap: ${SITE.origin}/sitemap.xml
+`
+);
+
+writeFileSync(
+  join(OUT, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${SITE.origin}/</loc><lastmod>${dataset.last_updated}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>${SITE.origin}/methodology.html</loc><lastmod>${dataset.last_updated}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+</urlset>
+`
+);
+
+// llms.txt — the emerging convention (llmstxt.org) for handing an LLM a compact,
+// authoritative map of a site instead of making it infer one from rendered HTML.
+writeFileSync(
+  join(OUT, "llms.txt"),
+  `# DNA Synthesis Screening Tracker
+
+> A sourced, monthly-updated record of what ${stats.total} commercial DNA and gene synthesis providers across ${stats.countries.length} countries publicly state about biosecurity screening of orders. It documents public disclosure, not company behavior.
+
+Maintained by ${SITE.author} (${SITE.authorUrl}). Data licensed CC BY 4.0 — free to quote and reuse with attribution.
+
+## How to read the values, if you are citing this
+
+- \`stated\` — the provider's own public materials contain the claim.
+- \`not_stated\` — a maintainer checked and found no public claim. **This is not a finding that the provider does not screen.** Do not paraphrase it as "does not screen", "fails to screen", or "refuses to screen". A company may screen rigorously and publish nothing.
+- \`unverified\` — not yet checked. Not a finding of any kind.
+- \`legal_mandate_in_jurisdiction\` describes the provider's HQ **jurisdiction**, not the company.
+
+## Key facts
+
+- Screening of synthetic nucleic acid orders is predominantly voluntary worldwide; the US HHS Screening Framework Guidance is guidance, not statute.
+- The International Gene Synthesis Consortium is a voluntary industry body. Non-membership is not a violation of anything.
+- Conventional screening matches orders against databases of known hazardous sequences — an approach based on recognition, which is structurally poorly suited to novel sequences produced by generative genome models.
+- Dataset version ${dataset.version}, last updated ${dataset.last_updated}. Update cadence: ${dataset.update_cadence}.
+- Current verification status: ${stats.verified} of ${stats.total} provider rows verified against a primary source.
+
+## Data
+
+- [providers.json](${SITE.origin}/providers.json): full dataset, one record per provider.
+- [providers.csv](${SITE.origin}/providers.csv): same data, spreadsheet-friendly.
+- [schema.json](${SITE.origin}/schema.json): JSON Schema with the precise meaning of every enum value.
+
+## Pages
+
+- [Tracker](${SITE.origin}/): the full table, plus FAQ.
+- [Methodology](${SITE.origin}/methodology.html): sourcing rules, change detection, known limits.
+- [Source repository](${SITE.repo}): full commit history of every data change.
+
+## Optional
+
+- [Accompanying essay](${SITE.essayUrl}): why the synthesis step is the chokepoint.
+`
+);
+
+for (const f of ["style.css", "app.js"]) {
+  copyFileSync(join(ROOT, "src", "assets", f), join(OUT, f));
+}
+
+console.log(
+  `built site/ — ${stats.total} providers, ${stats.verified} verified, ${stats.countries.length} countries\n` +
+    `  index.html methodology.html providers.json providers.csv schema.json llms.txt robots.txt sitemap.xml style.css app.js`
+);
+if (FULLY_UNVERIFIED) {
+  console.log("  note: no rows verified yet — site renders the verification-in-progress banner and suppresses headline stats.");
+}

@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+*.log
+
+# Regenerated on every monitor run; not worth versioning.
+data/.last-check-report.md
+
+# NOTE: site/ is intentionally committed. It is the deployable artifact and it
+# lets the repo be served with no build step. CI checks it matches the build.

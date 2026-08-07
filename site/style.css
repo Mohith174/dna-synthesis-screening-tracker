@@ -1,0 +1,286 @@
+/* DNA Synthesis Screening Tracker — one stylesheet, no build, no framework. */
+
+:root {
+  --bg: #fbfbf9;
+  --surface: #ffffff;
+  --line: #e2e0da;
+  --ink: #16150f;
+  --ink-soft: #5c5a51;
+  --ink-faint: #8a887e;
+  --accent: #1f5f4a;
+  --accent-ink: #ffffff;
+  --yes-bg: #e4f0e8;   --yes-ink: #1c5238;
+  --no-bg: #f6e6e3;    --no-ink: #7a3226;
+  --part-bg: #fbeeda;  --part-ink: #7a5312;
+  --unk-bg: #eeedea;   --unk-ink: #6a685f;
+  --warn-bg: #fdf6e3;  --warn-line: #e8d9a8;
+  --radius: 6px;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+  --serif: ui-serif, Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14150f;
+    --surface: #1c1e17;
+    --line: #32352a;
+    --ink: #eceade;
+    --ink-soft: #a8a698;
+    --ink-faint: #7d7b6f;
+    --accent: #6fbf9c;
+    --accent-ink: #10120c;
+    --yes-bg: #1b3327; --yes-ink: #8fd9b4;
+    --no-bg: #3a221d;  --no-ink: #e5a496;
+    --part-bg: #3a2f18; --part-ink: #e5c583;
+    --unk-bg: #26281f; --unk-ink: #9a988c;
+    --warn-bg: #2b2718; --warn-line: #4e4526;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #14150f;
+  --surface: #1c1e17;
+  --line: #32352a;
+  --ink: #eceade;
+  --ink-soft: #a8a698;
+  --ink-faint: #7d7b6f;
+  --accent: #6fbf9c;
+  --accent-ink: #10120c;
+  --yes-bg: #1b3327; --yes-ink: #8fd9b4;
+  --no-bg: #3a221d;  --no-ink: #e5a496;
+  --part-bg: #3a2f18; --part-ink: #e5c583;
+  --unk-bg: #26281f; --unk-ink: #9a988c;
+  --warn-bg: #2b2718; --warn-line: #4e4526;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip {
+  position: absolute; left: -9999px; top: 0; z-index: 10;
+  background: var(--accent); color: var(--accent-ink); padding: .6rem 1rem;
+}
+.skip:focus { left: 0; }
+
+/* ---------------------------------------------------------------- chrome */
+
+.top {
+  display: flex; flex-wrap: wrap; gap: .75rem 1.25rem;
+  align-items: baseline; justify-content: space-between;
+  max-width: 1180px; margin: 0 auto; padding: 1.5rem 1.25rem 0;
+}
+.brand { font-weight: 650; font-size: 1rem; text-decoration: none; color: var(--ink); }
+.brand:hover { color: var(--accent); }
+.top nav { display: flex; gap: 1rem; font-size: .875rem; }
+
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+h1 {
+  font-family: var(--serif);
+  font-size: clamp(1.75rem, 1.1rem + 2.4vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: .5rem 0 1rem;
+  max-width: 22ch;
+}
+
+h2 {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  letter-spacing: -0.01em;
+  margin: 2.75rem 0 .75rem;
+}
+
+.lede {
+  font-size: 1.075rem;
+  color: var(--ink-soft);
+  max-width: 68ch;
+  margin: 0 0 1.75rem;
+}
+
+/* ---------------------------------------------------------------- banner */
+
+.banner {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  border-radius: var(--radius);
+  padding: .9rem 1.1rem;
+  margin: 0 0 1.75rem;
+  font-size: .925rem;
+  max-width: 78ch;
+}
+.banner strong { color: var(--ink); }
+
+/* ----------------------------------------------------------------- stats */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: .75rem;
+  margin: 0 0 2rem;
+}
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: .9rem 1rem;
+  display: flex; flex-direction: column; gap: .15rem;
+}
+.tile .n { font-size: 1.65rem; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.tile .l { font-size: .8rem; color: var(--ink-soft); line-height: 1.35; }
+.tile--pending .n { color: var(--ink-faint); }
+
+/* -------------------------------------------------------------- controls */
+
+.controls {
+  display: flex; flex-wrap: wrap; gap: .5rem; align-items: center;
+  margin: 0 0 1rem;
+}
+.controls input[type="search"], .controls select, .controls button {
+  font: inherit; font-size: .9rem;
+  padding: .45rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+.controls input[type="search"] { min-width: min(280px, 100%); flex: 1 1 240px; }
+.controls button { cursor: pointer; }
+.controls button:hover { border-color: var(--accent); color: var(--accent); }
+.shown { font-size: .825rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+
+/* Hidden until app.js confirms it can enhance — no dead controls if JS fails. */
+.controls { display: none; }
+body.js .controls { display: flex; }
+
+/* ----------------------------------------------------------------- table */
+
+.tablewrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+table { border-collapse: collapse; width: 100%; font-size: .875rem; }
+
+thead th {
+  text-align: left;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--ink-soft);
+  font-weight: 600;
+  padding: .7rem .75rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  background: var(--surface);
+  position: sticky; top: 0; z-index: 1;
+}
+body.js thead th[data-sort] { cursor: pointer; user-select: none; }
+body.js thead th[data-sort]:hover { color: var(--accent); }
+thead th[aria-sort="ascending"]::after { content: " ▲"; font-size: .7em; }
+thead th[aria-sort="descending"]::after { content: " ▼"; font-size: .7em; }
+
+tbody tr { border-top: 1px solid var(--line); }
+tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+tbody tr[hidden] { display: none; }
+
+td, tbody th { padding: .6rem .75rem; vertical-align: top; }
+tbody th.name { text-align: left; font-weight: 550; white-space: nowrap; }
+.geo { color: var(--ink-soft); white-space: nowrap; }
+.date { color: var(--ink-faint); font-family: var(--mono); font-size: .8rem; white-space: nowrap; }
+
+.src {
+  display: inline-block; margin-left: .4rem;
+  font-size: .65rem; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--ink-faint); border-bottom: 1px dotted var(--ink-faint); cursor: help;
+}
+
+.c span {
+  display: inline-block;
+  padding: .12rem .5rem;
+  border-radius: 100px;
+  font-size: .76rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.c--yes span     { background: var(--yes-bg);  color: var(--yes-ink); }
+.c--no span      { background: var(--no-bg);   color: var(--no-ink); }
+.c--partial span { background: var(--part-bg); color: var(--part-ink); }
+.c--unknown span { background: var(--unk-bg);  color: var(--unk-ink); }
+/* "Not stated" is deliberately neutral, not red. It is not an accusation. */
+.c--no-claim span {
+  background: transparent; color: var(--ink-faint);
+  border: 1px dashed var(--line); padding: .05rem .45rem;
+}
+
+/* ------------------------------------------------------------------ prose */
+
+.note {
+  margin: 1.25rem 0 0;
+  font-size: .9rem;
+  color: var(--ink-soft);
+  max-width: 72ch;
+  border-left: 3px solid var(--accent);
+  padding-left: .9rem;
+}
+.note strong { color: var(--ink); }
+
+.faq details {
+  border-bottom: 1px solid var(--line);
+  padding: .35rem 0;
+}
+.faq summary {
+  cursor: pointer; list-style: none;
+  padding: .55rem 0;
+  display: flex; align-items: baseline; gap: .5rem;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before { content: "+"; color: var(--accent); font-family: var(--mono); }
+.faq details[open] summary::before { content: "−"; }
+.faq summary h3 { display: inline; margin: 0; font-size: .975rem; font-weight: 600; }
+.faq details p { margin: 0 0 .9rem 1.15rem; color: var(--ink-soft); max-width: 72ch; font-size: .95rem; }
+
+dl dt { font-weight: 600; margin-top: .9rem; }
+dl dd { margin: .15rem 0 0; color: var(--ink-soft); max-width: 72ch; }
+main ul, main ol { max-width: 72ch; color: var(--ink-soft); }
+main ul li, main ol li { margin: .4rem 0; }
+main p { max-width: 72ch; }
+code { font-family: var(--mono); font-size: .875em; background: var(--unk-bg); padding: .1em .35em; border-radius: 3px; }
+
+.foot {
+  max-width: 1180px; margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+  border-top: 1px solid var(--line);
+  font-size: .825rem; color: var(--ink-faint);
+}
+.foot p { margin: .3rem 0; }
+
+@media (max-width: 640px) {
+  .top { padding-top: 1rem; }
+  .top nav { font-size: .8rem; gap: .75rem; }
+  main { padding-top: 1.25rem; }
+}

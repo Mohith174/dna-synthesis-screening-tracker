@@ -1,0 +1,35 @@
+{
+  "name": "dna-synthesis-screening-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A sourced, monthly-updated record of what commercial DNA synthesis providers publicly state about biosecurity screening of orders.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/validate.mjs",
+    "check": "node scripts/check-policies.mjs",
+    "check:dry": "node scripts/check-policies.mjs --dry-run",
+    "serve": "node --run build && python3 -m http.server 8000 --directory site",
+    "prepublish": "node scripts/validate.mjs && node scripts/build.mjs"
+  },
+  "keywords": [
+    "biosecurity",
+    "dna-synthesis",
+    "gene-synthesis",
+    "synthetic-biology",
+    "screening",
+    "igsc",
+    "open-data",
+    "policy-tracker"
+  ],
+  "author": "Mohith Kodavati",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mohith174/dna-synthesis-screening-tracker.git"
+  },
+  "homepage": "https://dnascreening.mohithkodavati.com"
+}

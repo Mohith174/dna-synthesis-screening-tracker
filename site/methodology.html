@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methodology — DNA Synthesis Screening Tracker</title>
+<meta name="description" content="How the DNA synthesis screening tracker is compiled: the disclosure-not-behavior rule, what each value means, sources, the monthly change-detection job, and known limits.">
+<link rel="canonical" href="https://dnascreening.mohithkodavati.com/methodology.html">
+<meta name="author" content="Mohith Kodavati">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DNA Synthesis Screening Tracker">
+<meta property="og:title" content="Methodology — DNA Synthesis Screening Tracker">
+<meta property="og:description" content="How the DNA synthesis screening tracker is compiled: the disclosure-not-behavior rule, what each value means, sources, the monthly change-detection job, and known limits.">
+<meta property="og:url" content="https://dnascreening.mohithkodavati.com/methodology.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Methodology — DNA Synthesis Screening Tracker">
+<meta name="twitter:description" content="How the DNA synthesis screening tracker is compiled: the disclosure-not-behavior rule, what each value means, sources, the monthly change-detection job, and known limits.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🧬</text></svg>">
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" type="application/json" href="/providers.json" title="Provider dataset (JSON)">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Methodology — DNA Synthesis Screening Tracker",
+  "description": "How the dataset is compiled, verified, and updated.",
+  "author": {
+    "@type": "Person",
+    "name": "Mohith Kodavati",
+    "url": "https://mohithkodavati.com"
+  },
+  "dateModified": "2026-08-07",
+  "mainEntityOfPage": "https://dnascreening.mohithkodavati.com/methodology.html",
+  "about": {
+    "@id": "https://dnascreening.mohithkodavati.com/#dataset"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Tracker",
+      "item": "https://dnascreening.mohithkodavati.com"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Methodology",
+      "item": "https://dnascreening.mohithkodavati.com/methodology.html"
+    }
+  ]
+}
+</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span aria-hidden="true">🧬</span> DNA Synthesis Screening Tracker</a>
+  <nav>
+    <a href="/methodology.html">Methodology</a>
+    <a href="/providers.csv" download>CSV</a>
+    <a href="/providers.json">JSON</a>
+    <a href="https://github.com/Mohith174/dna-synthesis-screening-tracker" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+  <h1>Methodology</h1>
+
+  <p class="lede">
+    This tracker records what DNA synthesis providers <em>publicly disclose</em> about biosecurity screening.
+    It does not, and cannot, measure what any company actually does internally. Everything below exists to keep
+    that distinction from collapsing.
+  </p>
+
+  <h2>The rule that governs every cell</h2>
+  <p>
+    If a provider does not publicly say it, the value is <strong>not stated</strong> — never <strong>no</strong>.
+    A company can screen rigorously and never publish a page about it. Writing “no” would be a factual claim about
+    internal practice that no external observer can support from public sources. The only field where a negative is
+    recorded is IGSC membership, because the consortium publishes an authoritative member roster, which makes absence
+    from that list a checkable fact rather than an inference.
+  </p>
+
+  <h2>What each value means</h2>
+  <dl>
+    <dt>Stated</dt><dd>The provider's own public materials contain the claim. A source URL and the location of the claim on the page are recorded.</dd>
+    <dt>Not stated</dt><dd>A maintainer reviewed the provider's public materials and found no such claim. This is a statement about the published record, not about the company.</dd>
+    <dt>Unverified</dt><dd>Nobody has checked this cell yet. It is not a finding of any kind.</dd>
+    <dt>Legal mandate: none / partial / binding</dt><dd>Describes the provider's headquarters <em>jurisdiction</em>, not the provider. “Partial” means a requirement attaches to some transactions only — for example federally funded purchasers or export-controlled agents — rather than to all commercial sales.</dd>
+  </dl>
+
+  <h2>Sources</h2>
+  <ol>
+    <li>The International Gene Synthesis Consortium public member list.</li>
+    <li>Each provider's own biosecurity or gene synthesis policy page, cited per cell.</li>
+    <li>US Department of Health and Human Services, <cite>Screening Framework Guidance for Providers and Users of Synthetic Nucleic Acids</cite>.</li>
+    <li>Peer-reviewed commentary on screening gaps, cited in the accompanying <a href="https://mohithkodavati.com/writing/dna-synthesis-screening" rel="noopener">essay</a>.</li>
+  </ol>
+  <p>Secondary reporting is never used as the source for a cell. If it is not on the provider's own site or an official roster, it does not go in the table.</p>
+
+  <h2>How updates work</h2>
+  <p>
+    A scheduled job runs monthly. For every provider with a recorded policy URL it fetches the page, strips markup and
+    scripts, normalises whitespace, and hashes the remaining text. That hash is compared against the previous run's.
+    Any difference opens a GitHub issue naming the changed URLs, which a human then reviews before any cell moves.
+    Automation detects change; it never edits the dataset. Each row carries its own <code>last_verified</code> date,
+    so a stale cell is visible rather than implied to be current.
+  </p>
+
+  <h2>Scope and known limits</h2>
+  <ul>
+    <li>Coverage is a seed set of major commercial synthesis and oligo suppliers, weighted toward non-US providers. It is not exhaustive, and additions are welcome.</li>
+    <li>Only English-language public materials are reviewed at present. A provider publishing a screening policy solely in another language would be recorded as “not stated”, which is a real limitation of the method.</li>
+    <li>Benchtop synthesis devices, which move synthesis inside the customer's own lab and bypass the provider chokepoint entirely, are out of scope for this version.</li>
+    <li>The tracker records disclosure only. It involves no testing of any screening system, and no sequences of any kind are submitted to any provider.</li>
+  </ul>
+
+  <h2>Corrections</h2>
+  <p>
+    If a cell is wrong — including if you work at a listed provider and your public policy says something this table
+    missed — <a href="https://github.com/Mohith174/dna-synthesis-screening-tracker/issues/new" rel="noopener">open an issue</a> with the URL and the text.
+    Corrections are applied promptly and the full history is public in the repository.
+  </p>
+
+</main>
+<footer class="foot">
+  <p>Maintained by <a href="https://mohithkodavati.com" rel="author">Mohith Kodavati</a>. Data licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>; code MIT.</p>
+  <p>Dataset version 0.1.0 · last updated <time datetime="2026-08-07">2026-08-07</time> · <a href="https://github.com/Mohith174/dna-synthesis-screening-tracker/issues/new" rel="noopener">report a correction</a></p>
+</footer>
+<script src="/app.js" defer></script>
+</body>
+</html>

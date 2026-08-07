@@ -1,0 +1,38 @@
+name: Validate and build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # Blocks any commit that asserts a policy value without a dated source.
+      - name: Validate dataset
+        run: node scripts/validate.mjs
+
+      - name: Build site
+        run: node scripts/build.mjs
+
+      # site/ is committed so the repo is deployable with no build step. If the
+      # generated output drifts from the committed output, someone hand-edited
+      # site/ instead of data/ or the templates -- catch it here.
+      - name: Check committed site/ is up to date
+        run: |
+          if [ -n "$(git status --porcelain site/)" ]; then
+            echo "::error::site/ is stale. Run 'npm run build' and commit the result."
+            git --no-pager diff --stat site/
+            exit 1
+          fi
+          echo "site/ matches the build output"
