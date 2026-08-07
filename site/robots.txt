@@ -30,4 +30,4 @@ Allow: /
 User-agent: cohere-ai
 Allow: /
 
-Sitemap: https://dnascreening.mohithkodavati.com/sitemap.xml
+Sitemap: https://www.mohithkodavati.com/dna-screening/sitemap.xml

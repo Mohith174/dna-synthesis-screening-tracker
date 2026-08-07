@@ -24,13 +24,31 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "site");
 
+/**
+ * Canonical location.
+ *
+ * The tracker deploys as its own Vercel project, but it is SERVED from a path on
+ * the main domain via a rewrite there. That is deliberate: a subdomain is treated
+ * by search engines as a separate site and would inherit none of the main
+ * domain's authority, which for a project whose whole strategy is earning
+ * citations means throwing away the compounding. The rewrite is a proxy, so
+ * crawlers only ever see one origin.
+ *
+ * Consequence for this file: every in-page href must be RELATIVE (style.css, not
+ * /style.css) so the site works at whatever path it is mounted under, while
+ * every URL that appears in metadata — canonical, og:url, JSON-LD, sitemap — must
+ * be the absolute public address. ORIGIN is that address.
+ */
 const SITE = {
-  origin: "https://dnascreening.mohithkodavati.com",
+  origin: "https://www.mohithkodavati.com",
+  base: "/dna-screening",
   author: "Mohith Kodavati",
-  authorUrl: "https://mohithkodavati.com",
+  authorUrl: "https://www.mohithkodavati.com",
   repo: "https://github.com/Mohith174/dna-synthesis-screening-tracker",
-  essayUrl: "https://mohithkodavati.com/writing/dna-synthesis-screening",
+  essayUrl: "https://www.mohithkodavati.com/writing/dna-synthesis-screening",
 };
+
+const ORIGIN = SITE.origin + SITE.base;
 
 const db = JSON.parse(readFileSync(join(ROOT, "data", "providers.json"), "utf8"));
 const { dataset, providers } = db;
@@ -152,11 +170,11 @@ const FAQ = [
 const datasetLd = {
   "@context": "https://schema.org",
   "@type": "Dataset",
-  "@id": `${SITE.origin}/#dataset`,
+  "@id": `${ORIGIN}/#dataset`,
   name: dataset.name,
   alternateName: "DNA Synthesis Screening Tracker",
   description: dataset.description,
-  url: SITE.origin,
+  url: ORIGIN,
   license: "https://creativecommons.org/licenses/by/4.0/",
   version: dataset.version,
   dateModified: dataset.last_updated,
@@ -188,13 +206,13 @@ const datasetLd = {
     {
       "@type": "DataDownload",
       encodingFormat: "application/json",
-      contentUrl: `${SITE.origin}/providers.json`,
+      contentUrl: `${ORIGIN}/providers.json`,
       name: "providers.json",
     },
     {
       "@type": "DataDownload",
       encodingFormat: "text/csv",
-      contentUrl: `${SITE.origin}/providers.csv`,
+      contentUrl: `${ORIGIN}/providers.csv`,
       name: "providers.csv",
     },
   ],
@@ -207,7 +225,7 @@ const datasetLd = {
 const faqLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "@id": `${SITE.origin}/#faq`,
+  "@id": `${ORIGIN}/#faq`,
   mainEntity: FAQ.map((f) => ({
     "@type": "Question",
     name: f.q,
@@ -218,8 +236,8 @@ const faqLd = {
 const siteLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "@id": `${SITE.origin}/#website`,
-  url: SITE.origin,
+  "@id": `${ORIGIN}/#website`,
+  url: ORIGIN,
   name: "DNA Synthesis Screening Tracker",
   inLanguage: "en",
   author: { "@type": "Person", name: SITE.author, url: SITE.authorUrl },
@@ -238,30 +256,30 @@ const page = ({ path, title, description, ld, body, cls = "" }) => `<!doctype ht
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${SITE.origin}${path}">
+<link rel="canonical" href="${ORIGIN}${path}">
 <meta name="author" content="${esc(SITE.author)}">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DNA Synthesis Screening Tracker">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:url" content="${SITE.origin}${path}">
+<meta property="og:url" content="${ORIGIN}${path}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🧬</text></svg>">
-<link rel="stylesheet" href="/style.css">
-<link rel="alternate" type="application/json" href="/providers.json" title="Provider dataset (JSON)">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" type="application/json" href="providers.json" title="Provider dataset (JSON)">
 ${ld.map((o) => `<script type="application/ld+json">\n${jsonld(o)}\n</script>`).join("\n")}
 </head>
 <body class="${cls}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="brand" href="/"><span aria-hidden="true">🧬</span> DNA Synthesis Screening Tracker</a>
+  <a class="brand" href="./"><span aria-hidden="true">🧬</span> DNA Synthesis Screening Tracker</a>
   <nav>
-    <a href="/methodology.html">Methodology</a>
-    <a href="/providers.csv" download>CSV</a>
-    <a href="/providers.json">JSON</a>
+    <a href="methodology.html">Methodology</a>
+    <a href="providers.csv" download>CSV</a>
+    <a href="providers.json">JSON</a>
     <a href="${SITE.repo}" rel="noopener">GitHub</a>
   </nav>
 </header>
@@ -272,7 +290,7 @@ ${body}
   <p>Maintained by <a href="${SITE.authorUrl}" rel="author">${esc(SITE.author)}</a>. Data licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>; code MIT.</p>
   <p>Dataset version ${esc(dataset.version)} · last updated <time datetime="${esc(dataset.last_updated)}">${esc(dataset.last_updated)}</time> · <a href="${SITE.repo}/issues/new" rel="noopener">report a correction</a></p>
 </footer>
-<script src="/app.js" defer></script>
+<script src="app.js" defer></script>
 </body>
 </html>
 `;
@@ -359,7 +377,7 @@ ${tableRows}
     <strong>“Not stated” never means “does not screen.”</strong> It means a maintainer read the provider's public
     materials and found no such claim. A company may screen rigorously and publish nothing about it. Recording “no”
     would assert a fact about internal practice that no outside observer can verify. See the
-    <a href="/methodology.html">methodology</a>.
+    <a href="methodology.html">methodology</a>.
   </p>
 
   <section class="faq">
@@ -377,8 +395,8 @@ ${FAQ.map(
     <p>
       The dataset is free to use with attribution (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>).
       Journalists and researchers are welcome to reuse it without asking. Stable machine-readable copies live at
-      <a href="/providers.json"><code>/providers.json</code></a> and <a href="/providers.csv"><code>/providers.csv</code></a>;
-      the schema, including the exact meaning of every enum value, is at <a href="/schema.json"><code>/schema.json</code></a>.
+      <a href="providers.json"><code>/providers.json</code></a> and <a href="providers.csv"><code>/providers.csv</code></a>;
+      the schema, including the exact meaning of every enum value, is at <a href="schema.json"><code>/schema.json</code></a>.
       Corrections are handled as <a href="${SITE.repo}/issues" rel="noopener">GitHub issues</a> and every change is in the public commit history.
     </p>
   </section>
@@ -476,15 +494,15 @@ writeFileSync(
         description: "How the dataset is compiled, verified, and updated.",
         author: { "@type": "Person", name: SITE.author, url: SITE.authorUrl },
         dateModified: dataset.last_updated,
-        mainEntityOfPage: `${SITE.origin}/methodology.html`,
-        about: { "@id": `${SITE.origin}/#dataset` },
+        mainEntityOfPage: `${ORIGIN}/methodology.html`,
+        about: { "@id": `${ORIGIN}/#dataset` },
       },
       {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Tracker", item: SITE.origin },
-          { "@type": "ListItem", position: 2, name: "Methodology", item: `${SITE.origin}/methodology.html` },
+          { "@type": "ListItem", position: 1, name: "Tracker", item: ORIGIN },
+          { "@type": "ListItem", position: 2, name: "Methodology", item: `${ORIGIN}/methodology.html` },
         ],
       },
     ],
@@ -548,7 +566,7 @@ Allow: /
 User-agent: cohere-ai
 Allow: /
 
-Sitemap: ${SITE.origin}/sitemap.xml
+Sitemap: ${ORIGIN}/sitemap.xml
 `
 );
 
@@ -556,8 +574,8 @@ writeFileSync(
   join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${SITE.origin}/</loc><lastmod>${dataset.last_updated}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
-  <url><loc>${SITE.origin}/methodology.html</loc><lastmod>${dataset.last_updated}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>${ORIGIN}/</loc><lastmod>${dataset.last_updated}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>${ORIGIN}/methodology.html</loc><lastmod>${dataset.last_updated}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
 </urlset>
 `
 );
@@ -589,14 +607,14 @@ Maintained by ${SITE.author} (${SITE.authorUrl}). Data licensed CC BY 4.0 — fr
 
 ## Data
 
-- [providers.json](${SITE.origin}/providers.json): full dataset, one record per provider.
-- [providers.csv](${SITE.origin}/providers.csv): same data, spreadsheet-friendly.
-- [schema.json](${SITE.origin}/schema.json): JSON Schema with the precise meaning of every enum value.
+- [providers.json](${ORIGIN}/providers.json): full dataset, one record per provider.
+- [providers.csv](${ORIGIN}/providers.csv): same data, spreadsheet-friendly.
+- [schema.json](${ORIGIN}/schema.json): JSON Schema with the precise meaning of every enum value.
 
 ## Pages
 
-- [Tracker](${SITE.origin}/): the full table, plus FAQ.
-- [Methodology](${SITE.origin}/methodology.html): sourcing rules, change detection, known limits.
+- [Tracker](${ORIGIN}/): the full table, plus FAQ.
+- [Methodology](${ORIGIN}/methodology.html): sourcing rules, change detection, known limits.
 - [Source repository](${SITE.repo}): full commit history of every data change.
 
 ## Optional

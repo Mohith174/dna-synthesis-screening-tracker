@@ -2,7 +2,7 @@
 
 > A sourced, monthly-updated record of what 24 commercial DNA and gene synthesis providers across 7 countries publicly state about biosecurity screening of orders. It documents public disclosure, not company behavior.
 
-Maintained by Mohith Kodavati (https://mohithkodavati.com). Data licensed CC BY 4.0 — free to quote and reuse with attribution.
+Maintained by Mohith Kodavati (https://www.mohithkodavati.com). Data licensed CC BY 4.0 — free to quote and reuse with attribution.
 
 ## How to read the values, if you are citing this
 
@@ -21,16 +21,16 @@ Maintained by Mohith Kodavati (https://mohithkodavati.com). Data licensed CC BY 
 
 ## Data
 
-- [providers.json](https://dnascreening.mohithkodavati.com/providers.json): full dataset, one record per provider.
-- [providers.csv](https://dnascreening.mohithkodavati.com/providers.csv): same data, spreadsheet-friendly.
-- [schema.json](https://dnascreening.mohithkodavati.com/schema.json): JSON Schema with the precise meaning of every enum value.
+- [providers.json](https://www.mohithkodavati.com/dna-screening/providers.json): full dataset, one record per provider.
+- [providers.csv](https://www.mohithkodavati.com/dna-screening/providers.csv): same data, spreadsheet-friendly.
+- [schema.json](https://www.mohithkodavati.com/dna-screening/schema.json): JSON Schema with the precise meaning of every enum value.
 
 ## Pages
 
-- [Tracker](https://dnascreening.mohithkodavati.com/): the full table, plus FAQ.
-- [Methodology](https://dnascreening.mohithkodavati.com/methodology.html): sourcing rules, change detection, known limits.
+- [Tracker](https://www.mohithkodavati.com/dna-screening/): the full table, plus FAQ.
+- [Methodology](https://www.mohithkodavati.com/dna-screening/methodology.html): sourcing rules, change detection, known limits.
 - [Source repository](https://github.com/Mohith174/dna-synthesis-screening-tracker): full commit history of every data change.
 
 ## Optional
 
-- [Accompanying essay](https://mohithkodavati.com/writing/dna-synthesis-screening): why the synthesis step is the chokepoint.
+- [Accompanying essay](https://www.mohithkodavati.com/writing/dna-synthesis-screening): why the synthesis step is the chokepoint.
